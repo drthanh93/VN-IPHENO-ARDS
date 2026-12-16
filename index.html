@@ -226,11 +226,14 @@ select.ro{pointer-events:none;background:#eef1f4;color:#333}
  <h1>🩺 Nhập liệu ARDS</h1>
  <span id="who" class="badge">Bệnh nhân mới</span>
  <span class="sp"></span>
- <span id="gconn" class="badge off" style="cursor:pointer" onclick="gdConnect()">☁️ Google Drive</span>
- <span id="conn" class="badge off" style="cursor:pointer" title="Bấm để kết nối / kết nối lại file dữ liệu" onclick="connectFile(!fileHandle)">🔗 Kết nối data_records.xlsx</span>
+ <span id="gconn" class="badge off" style="cursor:pointer;display:none" onclick="gdConnect()">☁️ Google Drive</span>
+ <span id="conn" class="badge off" style="cursor:pointer;display:none" title="Bấm để kết nối / kết nối lại file dữ liệu" onclick="connectFile(!fileHandle)">🔗 Kết nối data_records.xlsx</span>
  <span id="dconn" class="badge off" style="cursor:pointer" title="Bấm để kết nối thư mục Data (nơi chứa folder hồ sơ từng bệnh nhân). Giữ Shift khi bấm để chọn lại thư mục khác." onclick="connectDir(!dirHandle||event.shiftKey)">📁 Kết nối thư mục Data</span>
  <button class="alt" onclick="printCRF()">🖨 In phiếu (PDF)</button>
- <button class="alt" onclick="exportXLSX()">⬇ Xuất file xlsx</button>
+ <span id="savestat" class="badge" title="Dữ liệu lưu ngay trong trình duyệt của máy này. Bấm ⬇ Xuất Excel để có file data_records.xlsx.">💾 Lưu trong máy</span>
+ <button class="alt" onclick="exportXLSX()">⬇ Xuất Excel</button>
+ <button class="alt" onclick="document.getElementById('impx').click()" title="Nạp bệnh nhân từ một file data_records.xlsx (gộp với dữ liệu đang có, bản sửa sau thắng)">📤 Nhập Excel</button>
+ <input type="file" id="impx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none" onchange="importXLSX(this.files[0]);this.value=''">
  <button class="alt" onclick="backup()">🗄 Sao lưu JSON</button>
  <button class="alt" onclick="document.getElementById('imp').click()">📥 Phục hồi JSON</button>
  <input type="file" id="imp" accept="application/json" style="display:none" onchange="restore(this.files[0])">
@@ -479,7 +482,7 @@ select.ro{pointer-events:none;background:#eef1f4;color:#333}
  <b>Đính kèm file:</b> ở bảng CHỈ SỐ THEO THỜI ĐIỂM, bấm <b>📎 File</b> dưới D0/D3/…/D28 để chọn PDF kết quả (KMĐM, sinh hoá, huyết học); app tự đọc, cho xem lại rồi mới điền vào cột thời điểm đó, và lưu file vào folder bệnh nhân với tiền tố D0_, D3_… (ô lấy từ file tô xanh, ô nhập/sửa tay tô cam, ô chưa nhập tô đỏ). File đã thêm hiện ngay dưới nút 📎 của từng ngày (số trong ngoặc = số ô lấy từ file đó); bấm tên để mở, bấm ✕ để xoá file và các ô số liệu lấy từ file đó.<br>
  <b>Mục Hành chính &amp; Bệnh lý nền:</b> bấm <b>📎 File</b> đầu mục để thêm Tóm tắt khám bệnh / Giấy ra viện — app tự điền họ tên, giới, tuổi, số hồ sơ/bệnh án, ngày vào viện, cân nặng, chiều cao, thời gian nằm viện và bệnh nền ghi trong tiền sử (bệnh nền từ mã ICD chỉ đề xuất, không tick sẵn).<br>
  <b>Folder hồ sơ bệnh nhân:</b> bấm <b>📁 Kết nối thư mục Data</b> 1 lần và chọn thư mục Data. Mỗi bệnh nhân ở danh sách Tab 2 sẽ có folder <b>"STT - Họ tên"</b> (vd 001 - NGUYỄN VĂN A); folder cũ chỉ đặt theo số (001) được đổi tên; đổi tên/STT thì folder đổi theo; <b>xoá bệnh nhân thì folder và toàn bộ file bên trong cũng bị xoá</b>.<br>
- <b>Kết nối 1 lần:</b> bấm nút <b>🔗 Kết nối data_records.xlsx</b> trên thanh tiêu đề và chọn file data_records.xlsx trong thư mục Data. Khi Chrome hỏi quyền, chọn <b>"Allow on every visit" / "Cho phép mỗi lần truy cập"</b>. Từ đó mỗi lần mở app sẽ tự nạp dữ liệu từ file, và mỗi lần bấm <b>💾 Lưu</b> sẽ tự ghi vào file. Cần <b>Chrome/Edge</b> trên máy tính.
+ <b>Lưu dữ liệu:</b> bấm <b>💾</b> là bệnh nhân được lưu ngay trong trình duyệt của máy đang dùng, không cần kết nối file. Khi cần file Excel, bấm <b>⬇ Xuất Excel</b> và chọn chỗ lưu (file gồm sheet NHẬP LIỆU, NGUON_DU_LIEU, THOI_DIEM_SUA như trước). Muốn đưa dữ liệu từ máy khác hoặc từ data_records.xlsx cũ vào, bấm <b>📤 Nhập Excel</b> (gộp theo STT, bản sửa sau thắng). <b>Nên xuất Excel thường xuyên</b> để có bản dự phòng: xoá dữ liệu trình duyệt sẽ mất số liệu chưa xuất.
 </div>
 <input type="file" id="tpfile" multiple accept=".pdf,application/pdf,image/*" style="display:none" onchange="onTPFiles(this.files)">
 <div id="impbox"></div>
@@ -583,7 +586,7 @@ async function saveRec(){if(!form2Editable){toast("Đang ở chế độ xem —
   setForm2Editable(false);$("who").textContent="Đã lưu: "+(label(o,editIdx)||"(trống)")+" — bấm ✏️ để sửa";
   const ok=await trySaveFile(false);
   const fm=await folderSync(o,_oldK);
-  toast((ok?("Đã lưu vào "+fileHandle.name+" ✔"):"Đã lưu tạm trong máy (chưa kết nối "+XFILE+" — bấm 🔗 trên thanh tiêu đề)")+fm);}
+  xlChanged();toast("Đã lưu bệnh nhân ✔"+fm);}
 function newRec(){editIdx=null;clearAll();setForm2Editable(true);$("who").textContent="Bệnh nhân mới";renderList();window.scrollTo(0,0);}
 
 /* ---------- Đồng bộ data.xlsx qua File System Access API ---------- */
@@ -814,7 +817,7 @@ async function applyImport(fill){var R=_imp;if(!R)return;var nf=0;
  toast((fill?("Đã điền "+nf+" ô"):"Không điền ô nào")+" · "+sv.msg+(fill&&nf?(ok?" · đã lưu bệnh nhân ✔":" · đã lưu tạm trong máy"):""));}
 function dupStt(o,idx){var k=sttKey(o);if(!k)return false;var j=records.findIndex(function(x,i){return i!==idx&&sttKey(x)===k;});if(j<0)return false;
   toast("⚠ STT "+k.padStart(3,"0")+" đã thuộc bệnh nhân \""+(records[j].hoten||"")+"\" — hãy đổi STT khác rồi lưu lại");var e=$("stt");if(e){e.classList.add("empty");e.focus();}return true;}
-async function quietSave(){if(editIdx===null||!records[editIdx])return false;var o=collect();o._mt=Date.now();if(dupStt(o,editIdx))return false;var _ok0=sttKey(records[editIdx]),_nk0=sttKey(o);if(_ok0&&_nk0!==_ok0){TOMB.add(_ok0);saveTomb();}var pv=records[editIdx];if(pv&&pv._scr)o._scr=pv._scr;records[editIdx]=o;persistLocal();renderList();return await trySaveFile(true);}
+async function quietSave(){if(editIdx===null||!records[editIdx])return false;var o=collect();o._mt=Date.now();if(dupStt(o,editIdx))return false;var _ok0=sttKey(records[editIdx]),_nk0=sttKey(o);if(_ok0&&_nk0!==_ok0){TOMB.add(_ok0);saveTomb();}var pv=records[editIdx];if(pv&&pv._scr)o._scr=pv._scr;records[editIdx]=o;persistLocal();renderList();xlChanged();try{await trySaveFile(true);}catch(e){}return true;}
 function tpBase(n){return nfc(n).replace(/^[TD]\d{1,2}\s*[_\- ]\s*/i,"");}
 async function saveTPFiles(R){var P=R.tp==="hc"?"":R.tp.toUpperCase()+"_",names=R.files.map(function(i){return R.tp==="hc"?nfc(i.file.name):P+tpBase(i.file.name);});
  function out(msg){return {msg:msg,names:names};}
@@ -902,19 +905,32 @@ async function onHCFiles(files){toast("Đang đọc "+files.length+" file…");v
 /* ---------- Dự phòng (mọi trình duyệt) ---------- */
 function openCopy(f){if(!f)return;const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:"array",cellDates:false});const ws=wb.Sheets[SHEET]||wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",blankrows:false});const head=(rows[0]||[]).map(x=>String(x).trim());const recs=[];for(let i=1;i<rows.length;i++){const row=rows[i];if(!row||row.every(c=>c===""))continue;const o={};head.forEach((c,j)=>{if(c)o[c]=DATEF.has(c)?toISO(row[j]):TIMEF.has(c)?toHM(row[j]):(row[j]===undefined?"":row[j]);});recs.push(o);}records=recs.map(migrateRec);readSrcSheet(wb,records);persistLocal();editIdx=null;clearAll();renderList();toast("Đã nạp "+records.length+" bệnh nhân (bản sao)");}catch(err){toast("Lỗi đọc file: "+err.message);}};r.readAsArrayBuffer(f);}
 async function exportXLSX(){if(!records.length){toast("Chưa có bệnh nhân nào");return;}
- if(fileHandle&&loaded){const ok=await trySaveFile(false);if(ok){toast("Đã ghi "+records.length+" bệnh nhân vào "+fileHandle.name+" ✔");return;}}
  const ws=XLSX.utils.aoa_to_sheet(aoa());const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,SHEET);putSrcSheet(wb);
- const out=XLSX.write(wb,{type:"array",bookType:"xlsx"});
+ const out=XLSX.write(wb,{type:"array",bookType:"xlsx"});const nm="data_records.xlsx";
  if(window.showSaveFilePicker){
-  try{
-   const opt={suggestedName:"data_records.xlsx",types:[{description:"Excel",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}]};
-   if(fileHandle){opt.startIn=fileHandle;}
-   const h=await window.showSaveFilePicker(opt);
-   const w=await h.createWritable();await w.write(out);await w.close();
-   toast("Đã lưu file xlsx vào thư mục đã chọn ✔");return;
+  try{const h=await window.showSaveFilePicker({id:"ardsexport",suggestedName:nm,types:[{description:"Excel",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}]});
+   const w=await h.createWritable();await w.write(out);await w.close();xlExported();toast("Đã xuất "+records.length+" bệnh nhân vào "+h.name+" ✔");return;
   }catch(e){if(e.name==="AbortError")return;}
  }
- dl(new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"data_records.xlsx");toast("Đã tải data_records.xlsx (Downloads)");}
+ const blob=new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+ try{const f=new File([blob],nm,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){await navigator.share({files:[f],title:nm});xlExported();toast("Đã xuất "+records.length+" bệnh nhân ✔");return;}}catch(e){if(e.name==="AbortError")return;}
+ dl(blob,nm);xlExported();toast("Đã tải "+nm+" ("+records.length+" bệnh nhân)");}
+function importXLSX(f){if(!f)return;const r=new FileReader();r.onload=async e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:"array",cellDates:false});
+  let fr=recsFromWb(wb);if(!fr){toast("Không thấy sheet "+SHEET+" trong file "+f.name);return;}
+  const before=records.length;const m=mergeRecs(records,fr);
+  const upd=fr.filter(function(x){var k=sttKey(x);return k&&records.some(function(y){return sttKey(y)===k;});}).length;
+  if(!confirm("File \""+f.name+"\" có "+fr.length+" bệnh nhân.\n\n• Thêm mới: "+m.added+"\n• Cập nhật (bản trong file sửa sau): "+m.repl+"\n• Giữ bản trong máy (sửa sau hoặc trùng): "+(upd-m.repl)+"\n\nGộp vào dữ liệu đang có?"))return;
+  records=m.recs;persistLocal();editIdx=null;clearAll();$("who").textContent="Bệnh nhân mới";renderList();xlChanged();
+  toast("Đã nhập: thêm "+m.added+", cập nhật "+m.repl+" bệnh nhân (tổng "+records.length+")");}catch(err){toast("Lỗi đọc file Excel: "+err.message);}};r.readAsArrayBuffer(f);}
+var _plOrig=persistLocal;persistLocal=function(){_plOrig();xlChanged();};
+function xlChanged(){try{localStorage.setItem("ards_lastchange",String(Date.now()));}catch(e){}xlStat();}
+function xlExported(){try{localStorage.setItem("ards_lastexport",String(Date.now()));}catch(e){}xlStat();}
+function xlStat(){var b=$("savestat");if(!b)return;var ex=+localStorage.getItem("ards_lastexport")||0,ch=+localStorage.getItem("ards_lastchange")||0;
+ var d=function(t){var x=new Date(t);return String(x.getDate()).padStart(2,"0")+"/"+String(x.getMonth()+1).padStart(2,"0");};
+ var stale=records.length&&ch>ex&&(Date.now()-ex>3*86400000);
+ b.textContent=stale?("⚠ Chưa xuất Excel"+(ex?" từ "+d(ex):"")):("💾 Lưu trong máy"+(ex?" · xuất "+d(ex):""));
+ b.className="badge"+(stale?" off":"");b.style.background=stale?"#e67e22":"";b.style.color=stale?"#fff":"";
+ b.title=stale?"Có thay đổi chưa xuất ra Excel quá 3 ngày. Bấm ⬇ Xuất Excel để có bản dự phòng.":"Dữ liệu lưu ngay trong trình duyệt của máy này. Bấm ⬇ Xuất Excel để có file data_records.xlsx.";}
 function backup(){const blob=new Blob([JSON.stringify({app:"ards",version:2,records:records,screen:SCREEN,score_ovr:OVR},null,1)],{type:"application/json"});dl(blob,"ards_backup_"+new Date().toISOString().slice(0,10)+".json");toast("Đã sao lưu JSON");}
 function restore(f){if(!f)return;const r=new FileReader();r.onload=async e=>{try{var d=JSON.parse(e.target.result);if(d&&!Array.isArray(d)&&Array.isArray(d.records)){if(Array.isArray(d.screen)){SCREEN=d.screen;saveScreenStore();renderScrList();}if(d.score_ovr&&typeof d.score_ovr==="object"){OVR=d.score_ovr;saveOVR();}d=d.records;}if(Array.isArray(d)){records=d.map(migrateRec);persistLocal();editIdx=null;clearAll();renderList();await trySaveFile(true,true);toast("Đã phục hồi "+d.length+" bệnh nhân");}else toast("File không hợp lệ");}catch(err){toast("Lỗi đọc JSON");}};r.readAsText(f);}
 function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);}
@@ -1232,11 +1248,13 @@ var _putSrcOrig=putSrcSheet;putSrcSheet=function(wb){_putSrcOrig(wb);var a=[["st
 var _readSrcOrig=readSrcSheet;readSrcSheet=function(wb,recs){_readSrcOrig(wb,recs);var ws=wb.Sheets[MTSHEET];if(!ws)return;var m={};XLSX.utils.sheet_to_json(ws,{header:1,defval:""}).slice(1).forEach(function(r){var k=parseInt(r[0],10);if(!isNaN(k))m[String(k)]=Number(r[1])||0;});recs.forEach(function(r){var k=sttKey(r);if(k&&m[k])r._mt=m[k];});};
 
 (async()=>{setHdrH();renderList();calcBMI();markAll();applyTLock();computeElig();newScreen();setConn(null,false);setDConn(false);
-  gdBadge();if(GD.on){gdBoot();return;}if(GD.cid||!window.showOpenFilePicker)gdLoadGis().catch(function(){});
+  xlStat();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  if(!window.showDirectoryPicker){var _dc=$("dconn");if(_dc)_dc.style.display="none";}
+  if(GD.on){gdBadge();gdBoot();return;}
   try{const dh=await idbGet("dir");if(dh){dirHandle=dh;const g=(await dh.queryPermission({mode:"readwrite"}))==="granted";setDConn(g);
       if(!g){const _recoD=async()=>{document.removeEventListener("pointerup",_recoD,true);if(await dirReady(true)){setDConn(true);await syncAllFolders();}};document.addEventListener("pointerup",_recoD,true);}}}catch(e){}
-  try{const h=await idbGet("handle");
-    if(!h){toast("Chưa kết nối file dữ liệu — bấm 🔗 Kết nối "+XFILE+" (chỉ cần 1 lần)");return;}
+  try{const h=null;
+    if(!h){return;}
     fileHandle=h;
     if((await h.queryPermission({mode:"readwrite"}))==="granted"){await loadFromFile();setConn(h.name,true);}
     else{setConn(h.name,false);
