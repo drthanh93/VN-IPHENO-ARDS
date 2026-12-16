@@ -1252,7 +1252,7 @@ var _readSrcOrig=readSrcSheet;readSrcSheet=function(wb,recs){_readSrcOrig(wb,rec
 /* ===== Firebase: đăng nhập + lưu & đồng bộ online (Firestore) =====
    Mỗi bệnh nhân = 1 document trong collection FB_COL, id = STT.
    Gộp theo thời điểm sửa (_mt): bản sửa sau thắng. Xoá = để lại dấu xoá (del:true) cho các máy khác. */
-var FB_CONFIG=null; /* dán cấu hình Firebase (Project settings → Your apps → Config) vào đây */
+var FB_CONFIG={apiKey:"AIzaSyBv6ZVzfb9xwox15hXbBhO-g4EkuBcaWwM",authDomain:"vn-ipheno-ards.firebaseapp.com",projectId:"vn-ipheno-ards",storageBucket:"vn-ipheno-ards.firebasestorage.app",messagingSenderId:"478136647323",appId:"1:478136647323:web:a624828385b02af9a3103e"};
 var FB_COL="ards_patients";
 var FB={on:false,db:null,auth:null,user:null,ready:false,applying:false,inflight:0,err:"",unsub:null,t:null};
 var FB_SENT,FB_DELQ;
