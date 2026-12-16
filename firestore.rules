@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Chỉ các email trong danh sách mới đọc/ghi được dữ liệu nghiên cứu.
+    // Thêm/bớt người nhập liệu: sửa danh sách này rồi bấm Publish.
+    function member() {
+      return request.auth != null
+        && request.auth.token.email.lower() in [
+          'email-cua-sep@gmail.com'
+        ];
+    }
+    match /ards_patients/{stt} {
+      allow read, write: if member();
+    }
+  }
+}

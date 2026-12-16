@@ -2,6 +2,9 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Phần mềm nhập liệu — Nghiên cứu kiểu hình viêm ARDS</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <style>
 :root{--blue:#1F4E79;--line:#e2e6ea;}
 *{box-sizing:border-box}
@@ -1246,8 +1249,105 @@ var MTSHEET="THOI_DIEM_SUA";
 var _putSrcOrig=putSrcSheet;putSrcSheet=function(wb){_putSrcOrig(wb);var a=[["stt","sua_luc_ms"]];records.forEach(function(r){var k=sttKey(r);if(k&&r._mt)a.push([Number(k),Number(r._mt)]);});wb.Sheets[MTSHEET]=XLSX.utils.aoa_to_sheet(a);if(!wb.SheetNames.includes(MTSHEET))wb.SheetNames.push(MTSHEET);};
 var _readSrcOrig=readSrcSheet;readSrcSheet=function(wb,recs){_readSrcOrig(wb,recs);var ws=wb.Sheets[MTSHEET];if(!ws)return;var m={};XLSX.utils.sheet_to_json(ws,{header:1,defval:""}).slice(1).forEach(function(r){var k=parseInt(r[0],10);if(!isNaN(k))m[String(k)]=Number(r[1])||0;});recs.forEach(function(r){var k=sttKey(r);if(k&&m[k])r._mt=m[k];});};
 
+/* ===== Firebase: đăng nhập + lưu & đồng bộ online (Firestore) =====
+   Mỗi bệnh nhân = 1 document trong collection FB_COL, id = STT.
+   Gộp theo thời điểm sửa (_mt): bản sửa sau thắng. Xoá = để lại dấu xoá (del:true) cho các máy khác. */
+var FB_CONFIG=null; /* dán cấu hình Firebase (Project settings → Your apps → Config) vào đây */
+var FB_COL="ards_patients";
+var FB={on:false,db:null,auth:null,user:null,ready:false,applying:false,inflight:0,err:"",unsub:null,t:null};
+var FB_SENT,FB_DELQ;
+try{FB_SENT=JSON.parse(localStorage.getItem("ards_fb_sent"))||{};}catch(e){FB_SENT={};}
+try{FB_DELQ=JSON.parse(localStorage.getItem("ards_fb_delq"))||{};}catch(e){FB_DELQ={};}
+function fbSaveState(){try{localStorage.setItem("ards_fb_sent",JSON.stringify(FB_SENT));localStorage.setItem("ards_fb_delq",JSON.stringify(FB_DELQ));}catch(e){}}
+function fbSentMt(k){var s=FB_SENT[k];if(s===undefined||s===null)return null;return {del:String(s).charAt(0)==="d",mt:Number(String(s).replace(/^d/,""))||0};}
+/* Mọi lần xoá / đổi STT (TOMB.add) đều được ghi lại để gửi dấu xoá lên máy chủ */
+(function(){var _ta=TOMB.add.bind(TOMB);TOMB.add=function(k){if(FB.on&&k){FB_DELQ[k]=Date.now();fbSaveState();}return _ta(k);};})();
+var _plFb=persistLocal;persistLocal=function(){_plFb();if(FB.on&&!FB.applying)fbSchedule();};
+
+function fbUI(){
+  if($("fblogin"))return;
+  var st=document.createElement("style");st.textContent=
+   "#fblogin{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.92);display:none;align-items:center;justify-content:center;padding:16px}"+
+   "#fblogin .bx{background:#fff;border-radius:12px;padding:22px 20px;width:100%;max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.4);font-size:15px}"+
+   "#fblogin h3{margin:0 0 4px;font-size:18px}#fblogin p{margin:0 0 14px;color:#555;font-size:13px}"+
+   "#fblogin input{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:0 0 10px;border:1px solid #bbb;border-radius:8px}"+
+   "#fblogin button{width:100%;font-size:16px;padding:11px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;cursor:pointer}"+
+   "#fblogin button:disabled{opacity:.6}#fblogin .err{color:#b91c1c;font-size:13px;min-height:18px;margin:8px 0 0}"+
+   "#fblogin a{font-size:13px;color:#1d4ed8;cursor:pointer;display:inline-block;margin-top:10px}";
+  document.head.appendChild(st);
+  var d=document.createElement("div");d.id="fblogin";
+  d.innerHTML='<form class="bx" onsubmit="fbLogin();return false;"><h3>VN-IPHENO-ARDS</h3><p>Đăng nhập để nhập liệu. Tài khoản do chủ nhiệm đề tài cấp.</p>'+
+   '<input id="fbem" type="email" placeholder="Email" autocomplete="username" autocapitalize="off">'+
+   '<input id="fbpw" type="password" placeholder="Mật khẩu" autocomplete="current-password">'+
+   '<button id="fbbtn" type="submit">Đăng nhập</button><div class="err" id="fberr"></div>'+
+   '<a onclick="fbForgot()">Quên mật khẩu?</a></form>';
+  document.body.appendChild(d);
+  var b=$("savestat");if(b){var o=document.createElement("span");o.id="fbout";o.className="badge";o.style.cssText="cursor:pointer;display:none";o.textContent="⎋ Đăng xuất";o.title="Đăng xuất khỏi tài khoản";o.onclick=fbLogout;b.parentNode.insertBefore(o,b.nextSibling);}
+}
+function fbShowLogin(on){var d=$("fblogin");if(d)d.style.display=on?"flex":"none";var o=$("fbout");if(o)o.style.display=on?"none":"";}
+function fbErrText(e){var c=(e&&e.code)||"";return ({"auth/invalid-credential":"Sai email hoặc mật khẩu","auth/wrong-password":"Sai email hoặc mật khẩu","auth/user-not-found":"Sai email hoặc mật khẩu","auth/invalid-email":"Email không hợp lệ","auth/too-many-requests":"Thử sai nhiều lần, đợi vài phút rồi thử lại","auth/network-request-failed":"Không có mạng","auth/user-disabled":"Tài khoản đã bị khoá","permission-denied":"Tài khoản chưa được cấp quyền truy cập dữ liệu"})[c]||((e&&e.message)||"Lỗi")+(c?" ("+c+")":"");}
+function fbLogin(){var em=($("fbem").value||"").trim(),pw=$("fbpw").value||"",er=$("fberr"),bt=$("fbbtn");er.textContent="";if(!em||!pw){er.textContent="Nhập email và mật khẩu";return;}
+  bt.disabled=true;bt.textContent="Đang đăng nhập…";FB.auth.signInWithEmailAndPassword(em,pw).catch(function(e){er.textContent=fbErrText(e);}).finally(function(){bt.disabled=false;bt.textContent="Đăng nhập";});}
+function fbForgot(){var em=($("fbem").value||"").trim(),er=$("fberr");if(!em){er.textContent="Nhập email trước rồi bấm Quên mật khẩu";return;}
+  FB.auth.sendPasswordResetEmail(em).then(function(){er.style.color="#166534";er.textContent="Đã gửi email đặt lại mật khẩu (nếu email có tài khoản)";}).catch(function(e){er.style.color="";er.textContent=fbErrText(e);});}
+async function fbLogout(){
+  if(FB.inflight>0||fbDirty()){if(!navigator.onLine){alert("Còn dữ liệu chưa gửi lên máy chủ và máy đang mất mạng.\nKết nối mạng rồi hãy đăng xuất.");return;}
+    toast("Đang gửi nốt dữ liệu…");fbPush();try{await Promise.race([FB.db.waitForPendingWrites(),new Promise(function(r){setTimeout(r,15000);})]);}catch(e){}
+    if(fbDirty()){alert("Chưa gửi xong dữ liệu lên máy chủ. Thử lại sau ít phút.");return;}}
+  if(!confirm("Đăng xuất?\nDữ liệu đã lưu trên máy chủ. Bản sao trong máy này sẽ được xoá để bảo mật."))return;
+  try{if(FB.unsub)FB.unsub();}catch(e){}
+  ["ards_data_v1","ards_tomb_v1","ards_fb_sent","ards_fb_delq","ards_lastchange","ards_lastexport"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+  try{await FB.auth.signOut();}catch(e){}
+  try{await FB.db.terminate();await FB.db.clearPersistence();}catch(e){}
+  location.reload();}
+function fbDirty(){if(!FB.ready)return false;for(var i=0;i<records.length;i++){var r=records[i],k=sttKey(r);if(!k)continue;var s=fbSentMt(k);if(!s||s.del||(Number(r._mt)||0)>s.mt)return true;}return Object.keys(FB_DELQ).length>0;}
+function fbBadge(){var b=$("savestat");if(!b||!FB.on)return;var u=FB.user,txt,col="",tip;
+  if(!u){txt="☁️ Chưa đăng nhập";col="#b45309";}
+  else if(FB.err){txt="⚠ "+FB.err;col="#b91c1c";}
+  else if(!FB.ready){txt="☁️ Đang tải dữ liệu…";}
+  else if(FB.inflight>0||fbDirty()){txt=navigator.onLine?"⏳ Đang gửi lên máy chủ…":"📴 Mất mạng · lưu tạm trong máy, có mạng sẽ tự gửi";col="#b45309";}
+  else{txt="☁️ Đã lưu online";col="#166534";}
+  tip="Tài khoản: "+(u?u.email:"—")+"\nDữ liệu lưu trên máy chủ Firebase và đồng bộ giữa các máy. Bấm ⬇ Xuất Excel để có file data_records.xlsx.";
+  b.textContent=txt+(u?" · "+u.email:"");b.style.color=col;b.title=tip;}
+function fbSchedule(){clearTimeout(FB.t);FB.t=setTimeout(fbPush,600);fbBadge();}
+function fbPush(){if(!FB.user||!FB.ready||!FB.db)return;var ops=[],keys={},em=FB.user.email||"";
+  records.forEach(function(r){var k=sttKey(r);if(!k)return;keys[k]=1;var mt=Number(r._mt)||0,s=fbSentMt(k);
+    if(FB_DELQ[k]!==undefined&&mt>=FB_DELQ[k]){delete FB_DELQ[k];}
+    if(!s||mt>s.mt)ops.push({k:k,mt:mt,d:{rec:JSON.stringify(r),mt:mt,del:false,by:em,at:firebase.firestore.FieldValue.serverTimestamp()}});});
+  Object.keys(FB_DELQ).forEach(function(k){if(keys[k]){delete FB_DELQ[k];return;}var mt=FB_DELQ[k],s=fbSentMt(k);if(s&&s.del&&s.mt>=mt){delete FB_DELQ[k];return;}
+    ops.push({k:k,mt:mt,del:1,d:{rec:"",mt:mt,del:true,by:em,at:firebase.firestore.FieldValue.serverTimestamp()}});});
+  fbSaveState();if(!ops.length){fbBadge();return;}
+  for(var i=0;i<ops.length;i+=400){(function(part){var bt=FB.db.batch();part.forEach(function(o){bt.set(FB.db.collection(FB_COL).doc(o.k),o.d);});FB.inflight++;fbBadge();
+    bt.commit().then(function(){part.forEach(function(o){var s=fbSentMt(o.k);if(!s||o.mt>=s.mt)FB_SENT[o.k]=(o.del?"d":"")+o.mt;if(o.del&&FB_DELQ[o.k]===o.mt)delete FB_DELQ[o.k];});fbSaveState();FB.err="";})
+      .catch(function(e){FB.err=e&&e.code==="permission-denied"?"Tài khoản chưa được cấp quyền ghi":"Lỗi gửi dữ liệu: "+((e&&e.code)||"");})
+      .finally(function(){FB.inflight--;fbBadge();});})(ops.slice(i,i+400));}}
+function fbListen(){if(FB.unsub){try{FB.unsub();}catch(e){}}FB.ready=false;FB.err="";fbBadge();
+  FB.unsub=FB.db.collection(FB_COL).onSnapshot(function(qs){var changed=false,curK=(editIdx!==null&&records[editIdx])?sttKey(records[editIdx]):null,curHit=false,curDel=false;
+    qs.docChanges().forEach(function(ch){if(ch.type==="removed")return;var doc=ch.doc;if(doc.metadata.hasPendingWrites)return;var d=doc.data()||{},k=doc.id,mt=Number(d.mt)||0;
+      var s=fbSentMt(k);if(!s||mt>=s.mt)FB_SENT[k]=(d.del?"d":"")+mt;
+      var i=records.findIndex(function(r){return sttKey(r)===k;}),loc=i>=0?records[i]:null,lmt=loc?(Number(loc._mt)||0):-1;
+      if(d.del){if(loc&&lmt<=mt){if(k===curK)curDel=true;FB.applying=true;dropRec(i);FB.applying=false;delete FB_DELQ[k];changed=true;}return;}
+      var r;try{r=JSON.parse(d.rec||"{}");}catch(e){return;}r._mt=mt;
+      if(FB_DELQ[k]!==undefined&&FB_DELQ[k]>=mt&&!loc)return;
+      if(!loc){records.push(r);changed=true;}
+      else if(mt>lmt){if(loc._scr&&!r._scr)r._scr=loc._scr;records[i]=r;changed=true;if(k===curK)curHit=true;}});
+    fbSaveState();
+    if(changed){FB.applying=true;persistLocal();FB.applying=false;renderList();
+      if(curDel)toast("Bệnh nhân đang mở đã bị xoá ở máy khác");else if(curHit)toast("Bệnh nhân đang mở vừa được sửa ở máy khác — bấm lại tên bệnh nhân để xem bản mới");}
+    if(!FB.ready){FB.ready=true;fbPush();}
+    fbBadge();
+  },function(e){FB.err=fbErrText(e);fbBadge();if(e&&e.code==="permission-denied"){var er=$("fberr");FB.auth.signOut().then(function(){if(er)er.textContent="Tài khoản này chưa được cấp quyền truy cập dữ liệu nghiên cứu.";});}});}
+function fbInit(){if(!FB_CONFIG||typeof firebase==="undefined"||!firebase.initializeApp)return false;
+  try{firebase.initializeApp(FB_CONFIG);FB.auth=firebase.auth();FB.db=firebase.firestore();}catch(e){console.error(e);return false;}
+  try{FB.db.enablePersistence({synchronizeTabs:true}).catch(function(){});}catch(e){}
+  FB.on=true;fbUI();fbShowLogin(true);fbBadge();
+  window.addEventListener("online",fbBadge);window.addEventListener("offline",fbBadge);
+  FB.auth.onAuthStateChanged(function(u){FB.user=u||null;if(u){fbShowLogin(false);var er=$("fberr");if(er)er.textContent="";fbListen();}else{if(FB.unsub){try{FB.unsub();}catch(e){}FB.unsub=null;}FB.ready=false;fbShowLogin(true);}fbBadge();});
+  return true;}
+var _xsFb=xlStat;xlStat=function(){if(FB.on){fbBadge();return;}return _xsFb.apply(this,arguments);};
+
 (async()=>{setHdrH();renderList();calcBMI();markAll();applyTLock();computeElig();newScreen();setConn(null,false);setDConn(false);
-  xlStat();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  fbInit();xlStat();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   {var _dc=$("dconn");if(_dc)_dc.style.display="none";}
   if(GD.on){gdBadge();gdBoot();return;}
   try{const dh=null;if(dh){dirHandle=dh;const g=(await dh.queryPermission({mode:"readwrite"}))==="granted";setDConn(g);
