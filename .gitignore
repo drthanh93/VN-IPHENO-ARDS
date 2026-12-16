@@ -1,0 +1,14 @@
+# KHÔNG BAO GIỜ đưa dữ liệu bệnh nhân lên GitHub
+*.xlsx
+*.xls
+*.csv
+*.json
+*.pdf
+*.docx
+*.jpg
+*.jpeg
+*.png
+*.heic
+[0-9][0-9][0-9]*/
+.DS_Store
+~$*
