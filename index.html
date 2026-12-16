@@ -172,6 +172,54 @@ input.src-m,select.src-m,table.long td input.src-m,table.long td select.src-m{ba
 .pr-blk{break-inside:avoid;page-break-inside:avoid}
 #conn.off{background:#e67e22;color:#fff}
 select.ro{pointer-events:none;background:#eef1f4;color:#333}
+/* ===== Giao diện điện thoại / màn hình hẹp ===== */
+.daybar{display:none}
+@media (max-width:760px){
+ body{font-size:14px}
+ header{position:static;padding:8px 10px;flex-wrap:nowrap;overflow-x:auto;gap:6px;-webkit-overflow-scrolling:touch}
+ header h1{font-size:14px;white-space:nowrap;margin-right:4px}
+ header>*{flex:none}
+ header button,header .badge{font-size:12px;padding:6px 9px;white-space:nowrap}
+ header .sp{display:none}
+ .tabbar{position:sticky;top:0;z-index:25;overflow-x:auto;padding:5px 6px 0;gap:2px}
+ .tabbtn{padding:8px 11px;white-space:nowrap;font-size:13px;flex:none}
+ .row{flex-direction:column;align-items:stretch;padding:8px;gap:8px}
+ .col1{width:100%;min-width:0}
+ .srcleg{flex-wrap:wrap}
+ .side{width:100%;position:static;max-height:32vh}
+ .plist li{padding:10px 12px}
+ .plist .edt,.plist .sav,.plist .del{font-size:17px;padding:2px 7px}
+ section{padding:10px 10px;margin-bottom:10px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+ input,select,textarea{font-size:16px}
+ table.long td input,table.long td select{font-size:16px;padding:6px 4px}
+ .scr-crit-l,.scr-crit-r{min-width:0}
+ .scr-top{flex-wrap:wrap}
+ .srcleg{gap:8px;font-size:11.5px}
+ .hcfiles .tpf{max-width:100%}
+ .tw,#scoresWrap,#statsbody{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ table.long{min-width:0}
+ table.long th.rowh{position:sticky;left:0;z-index:3;min-width:118px;max-width:150px;font-size:12.5px}
+ .tw table.long{min-width:620px}
+ table.merged thead th{position:static}
+ table.merged{table-layout:auto}
+ table.merged thead th.rowh{width:55%}
+ body.dsel table.merged td,body.dsel table.merged thead th:not(.rowh){width:45%}
+ table.merged th.rowh{max-width:none}
+ .daybar{display:flex;position:sticky;top:42px;z-index:24;gap:4px;background:#fff;padding:6px 2px;margin:0 0 6px;overflow-x:auto;border-bottom:1px solid var(--line)}
+ .daybar button{flex:1 0 auto;padding:7px 10px;background:#eef3f8;color:#1F4E79;border:1px solid #cfd8e3;font-size:13px}
+ .daybar button.on{background:#548235;color:#fff;border-color:#548235}
+ body.dsel table.merged tr>:nth-child(n+2){display:none}
+ body.dsel table.merged tr.grp>th{display:table-cell}
+ body.dsel-2 table.merged tr>:nth-child(2),body.dsel-3 table.merged tr>:nth-child(3),body.dsel-4 table.merged tr>:nth-child(4),
+ body.dsel-5 table.merged tr>:nth-child(5),body.dsel-6 table.merged tr>:nth-child(6),body.dsel-7 table.merged tr>:nth-child(7){display:table-cell}
+ .impcard{padding:12px}
+ .imptbl{font-size:12px}
+ #impbox{padding:10px 6px}
+ .statscard{margin:10px;padding:14px}
+ .dcard{min-width:0;flex:1 1 100%}
+ #toast{bottom:12px;font-size:13px}
+}
 </style></head>
 <body>
 <header>
@@ -1144,5 +1192,16 @@ function aicHelp(){var box=$("impbox");var code=document.getElementById("aicbm")
  '<p class="impnote">Đơn vị được đổi tự động theo AI-CLARITY: Albumin g/L → g/dL (÷10); WBC K/µL → /µL (×1000); Hct dạng 0,xx → %. Bilirubin, creatinine, glucose giữ mg/dL. Số liệu gửi đi chỉ gồm 18 biến, không có họ tên hay số hồ sơ.</p>'+
  '<div class="impbtns"><button onclick="closeImport()">Đóng</button></div></div>';
  $("aicbmlink").setAttribute("href","javascript:"+encodeURIComponent(code));box.style.display="flex";}
+</script>
+<script>
+/* ===== Điện thoại: thanh chọn thời điểm cho bảng D0–D28 ===== */
+(function(){var tb=document.querySelector("table.merged");if(!tb)return;var heads=Array.from(tb.querySelectorAll("thead th")).slice(1).map(function(th){return (th.firstChild&&th.firstChild.nodeValue||th.textContent).trim().split(/\s/)[0];});
+ var bar=document.createElement("div");bar.className="daybar";var cur=+(localStorage.getItem("ards_daysel")||2);
+ function pick(i){cur=i;document.body.classList.remove("dsel-2","dsel-3","dsel-4","dsel-5","dsel-6","dsel-7");document.body.classList.add("dsel","dsel-"+i);
+  Array.from(bar.children).forEach(function(b,k){b.classList.toggle("on",k+2===i);});try{localStorage.setItem("ards_daysel",String(i));}catch(e){}}
+ heads.forEach(function(h,k){var b=document.createElement("button");b.type="button";b.textContent=h;b.onclick=function(){pick(k+2);};bar.appendChild(b);});
+ var wrap=tb.closest(".twm")||tb;wrap.parentNode.insertBefore(bar,wrap);pick(cur>=2&&cur<=heads.length+1?cur:2);
+ function fixTop(){var t=document.querySelector(".tabbar");bar.style.top=(t&&getComputedStyle(t).position==="sticky"?t.offsetHeight:0)+"px";}
+ fixTop();window.addEventListener("resize",fixTop);})();
 </script>
 </body></html>
