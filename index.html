@@ -226,6 +226,7 @@ select.ro{pointer-events:none;background:#eef1f4;color:#333}
  <h1>🩺 Nhập liệu ARDS</h1>
  <span id="who" class="badge">Bệnh nhân mới</span>
  <span class="sp"></span>
+ <span id="gconn" class="badge off" style="cursor:pointer" onclick="gdConnect()">☁️ Google Drive</span>
  <span id="conn" class="badge off" style="cursor:pointer" title="Bấm để kết nối / kết nối lại file dữ liệu" onclick="connectFile(!fileHandle)">🔗 Kết nối data_records.xlsx</span>
  <span id="dconn" class="badge off" style="cursor:pointer" title="Bấm để kết nối thư mục Data (nơi chứa folder hồ sơ từng bệnh nhân). Giữ Shift khi bấm để chọn lại thư mục khác." onclick="connectDir(!dirHandle||event.shiftKey)">📁 Kết nối thư mục Data</span>
  <button class="alt" onclick="printCRF()">🖨 In phiếu (PDF)</button>
@@ -575,7 +576,7 @@ function renderList(){const ul=$("plist");ul.innerHTML="";$("cnt").textContent=r
     ul.appendChild(li);});}
 function aoa(){const a=[ORDER.slice()];records.forEach(r=>a.push(ORDER.map(c=>{const v=r[c];if(v===undefined||v==="")return"";if(DATEF.has(c)){const m=toISO(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):v;}return NUM.has(c)?Number(v):v;})));return a;}
 
-async function saveRec(){if(!form2Editable){toast("Đang ở chế độ xem — bấm ✏️ Sửa ở danh sách trước khi lưu");return;}if(editIdx===null){var _se=$("stt");if(_se&&String(_se.value).trim()===""){_se.value=nextStt();}}const o=collect();var _oldK=(editIdx!==null&&records[editIdx])?sttKey(records[editIdx]):null;const has=ORDER.some(c=>o[c]!=="");if(!has){toast("Chưa có dữ liệu để lưu");return;}
+async function saveRec(){if(!form2Editable){toast("Đang ở chế độ xem — bấm ✏️ Sửa ở danh sách trước khi lưu");return;}if(editIdx===null){var _se=$("stt");if(_se&&String(_se.value).trim()===""){_se.value=nextStt();}}const o=collect();o._mt=Date.now();var _oldK=(editIdx!==null&&records[editIdx])?sttKey(records[editIdx]):null;const has=ORDER.some(c=>o[c]!=="");if(!has){toast("Chưa có dữ liệu để lưu");return;}
   if(dupStt(o,editIdx))return;var _newK=sttKey(o);if(_oldK&&_newK!==_oldK){TOMB.add(_oldK);saveTomb();}
   if(editIdx!==null){var _pv=records[editIdx];if(_pv&&_pv._scr)o._scr=_pv._scr;records[editIdx]=o;}else{records.push(o);editIdx=records.length-1;}
   persistLocal();$("who").textContent="Đang sửa: "+(label(o,editIdx)||"(trống)");renderList();
@@ -611,10 +612,10 @@ const SRCSHEET="NGUON_DU_LIEU";
 function putSrcSheet(wb){var a=[["stt","ma_bien","file_nguon"]];records.forEach(function(r){var k=sttKey(r);if(!k)return;Object.keys(r._src||{}).forEach(function(x){var v=r._src[x];if(v)a.push([Number(k),x,v==="f"?"":v]);});});wb.Sheets[SRCSHEET]=XLSX.utils.aoa_to_sheet(a);if(!wb.SheetNames.includes(SRCSHEET))wb.SheetNames.push(SRCSHEET);}
 function readSrcSheet(wb,recs){var ws=wb.Sheets[SRCSHEET];if(!ws)return;var rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:""});var m={},nw=String((rows[0]||[])[1]).trim()==="ma_bien";rows.slice(1).forEach(function(r){var k=parseInt(r[0],10);if(isNaN(k))return;k=String(k);var o=m[k]||(m[k]={});if(nw){var id=String(r[1]||"").trim();if(id)o[id]=String(r[2]||"").trim()||"f";}else{String(r[1]||"").split(",").forEach(function(x){x=x.trim();if(x)o[x]="f";});}});recs.forEach(function(r){var k=sttKey(r);r._src=(k&&m[k])?m[k]:{};});}
 /* Gộp theo STT: bản "first" thắng khi trùng STT; bản ghi chỉ có ở "second" được nối thêm (trừ STT đã xoá) */
-function mergeRecs(first,second){var map={},out=[],added=0;
+function mergeRecs(first,second){var map={},out=[],added=0,repl=0;
   first.forEach(function(r){out.push(r);var k=sttKey(r);if(k)map[k]=r;});
-  second.forEach(function(r){var k=sttKey(r);if(k&&map[k]){if(r._scr&&!map[k]._scr)map[k]._scr=r._scr;return;}if(k&&TOMB.has(k))return;out.push(r);added++;if(k)map[k]=r;});
-  return {recs:out,added:added};}
+  second.forEach(function(r){var k=sttKey(r);if(k&&map[k]){var f=map[k];if((Number(r._mt)||0)>(Number(f._mt)||0)){if(f._scr&&!r._scr)r._scr=f._scr;out[out.indexOf(f)]=r;map[k]=r;repl++;return;}if(r._scr&&!f._scr)f._scr=r._scr;return;}if(k&&TOMB.has(k))return;out.push(r);added++;if(k)map[k]=r;});
+  return {recs:out,added:added,repl:repl};}
 async function connectFile(pickNew){
   if(window._recoBusy)return;
   if(!window.showOpenFilePicker){toast("Trình duyệt không hỗ trợ ghi trực tiếp. Hãy dùng Chrome/Edge.");return;}
@@ -638,7 +639,7 @@ async function loadFromFile(){
   const fr=fr0.filter(function(r){var k=sttKey(r);return !(k&&TOMB.has(k));});const dropped=fr0.length-fr.length;
   const m=mergeRecs(fr,records);
   records=m.recs;loaded=true;persistLocal();editIdx=null;clearAll();$("who").textContent="Bệnh nhân mới";renderList();
-  if(m.added>0||dropped>0){await trySaveFile(true);}
+  if(m.added>0||m.repl>0||dropped>0){await trySaveFile(true);}
   await syncAllFolders();
   toast("Đã nạp "+fr.length+" bệnh nhân từ "+fileHandle.name+(m.added?(" + "+m.added+" bệnh nhân chỉ có trong máy (đã ghi bổ sung vào file)"):""));
 }
@@ -649,7 +650,7 @@ async function trySaveFile(silent,replace){
     if(!(await ensurePerm(fileHandle,true))){if(!silent)toast("Chưa được cấp quyền ghi file");return false;}
     const f=await fileHandle.getFile(); const buf=await f.arrayBuffer();
     const wb=XLSX.read(buf,{type:"array",cellDates:false});
-    if(!replace){const fr=recsFromWb(wb);if(fr){const m=mergeRecs(records,fr);if(m.added>0){records=m.recs;persistLocal();renderList();}}}
+    if(!replace){const fr=recsFromWb(wb);if(fr){const m=mergeRecs(records,fr);if(m.added>0||m.repl>0){records=m.recs;persistLocal();renderList();}}}
     const ws=XLSX.utils.aoa_to_sheet(aoa());
     if(!wb.SheetNames.includes(SHEET))wb.SheetNames.unshift(SHEET);
     wb.Sheets[SHEET]=ws;putSrcSheet(wb);
@@ -813,7 +814,7 @@ async function applyImport(fill){var R=_imp;if(!R)return;var nf=0;
  toast((fill?("Đã điền "+nf+" ô"):"Không điền ô nào")+" · "+sv.msg+(fill&&nf?(ok?" · đã lưu bệnh nhân ✔":" · đã lưu tạm trong máy"):""));}
 function dupStt(o,idx){var k=sttKey(o);if(!k)return false;var j=records.findIndex(function(x,i){return i!==idx&&sttKey(x)===k;});if(j<0)return false;
   toast("⚠ STT "+k.padStart(3,"0")+" đã thuộc bệnh nhân \""+(records[j].hoten||"")+"\" — hãy đổi STT khác rồi lưu lại");var e=$("stt");if(e){e.classList.add("empty");e.focus();}return true;}
-async function quietSave(){if(editIdx===null||!records[editIdx])return false;var o=collect();if(dupStt(o,editIdx))return false;var _ok0=sttKey(records[editIdx]),_nk0=sttKey(o);if(_ok0&&_nk0!==_ok0){TOMB.add(_ok0);saveTomb();}var pv=records[editIdx];if(pv&&pv._scr)o._scr=pv._scr;records[editIdx]=o;persistLocal();renderList();return await trySaveFile(true);}
+async function quietSave(){if(editIdx===null||!records[editIdx])return false;var o=collect();o._mt=Date.now();if(dupStt(o,editIdx))return false;var _ok0=sttKey(records[editIdx]),_nk0=sttKey(o);if(_ok0&&_nk0!==_ok0){TOMB.add(_ok0);saveTomb();}var pv=records[editIdx];if(pv&&pv._scr)o._scr=pv._scr;records[editIdx]=o;persistLocal();renderList();return await trySaveFile(true);}
 function tpBase(n){return nfc(n).replace(/^[TD]\d{1,2}\s*[_\- ]\s*/i,"");}
 async function saveTPFiles(R){var P=R.tp==="hc"?"":R.tp.toUpperCase()+"_",names=R.files.map(function(i){return R.tp==="hc"?nfc(i.file.name):P+tpBase(i.file.name);});
  function out(msg){return {msg:msg,names:names};}
@@ -1146,7 +1147,92 @@ function buildCCI(r){var age=r?scN(r.tuoi):null;
 
 document.addEventListener("keydown",function(e){if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&String(e.key).toLowerCase()==="s"){var p=$("tab2");if(p&&p.classList.contains("active")){e.preventDefault();saveRec();}}});
 function setHdrH(){var h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hdrH",h.offsetHeight+"px");}window.addEventListener("resize",setHdrH);
+/* ===================== Google Drive (điện thoại / máy không ghi file trực tiếp được) =====================
+   Đọc/ghi thẳng data_records.xlsx và folder hồ sơ bệnh nhân trên Google Drive của người dùng.
+   Mô phỏng File System Access API (getFile, createWritable, entries, getFileHandle, getDirectoryHandle, removeEntry, move)
+   nên toàn bộ phần còn lại của app dùng chung được. Xoá trên Drive = chuyển vào Thùng rác (khôi phục được 30 ngày). */
+var GD_CLIENT_ID="";
+var GD={cid:localStorage.getItem("ards_gcid")||GD_CLIENT_ID,token:null,exp:0,on:false,cfg:null};
+try{GD.cfg=JSON.parse(localStorage.getItem("ards_gd")||"null");}catch(e){GD.cfg=null;}
+GD.on=!!(GD.cfg&&GD.cfg.fid);
+try{var _t=JSON.parse(sessionStorage.getItem("ards_gtok")||"null");if(_t&&_t.exp>Date.now()){GD.token=_t.t;GD.exp=_t.exp;}}catch(e){}
+var GAPI="https://www.googleapis.com/drive/v3",GUP="https://www.googleapis.com/upload/drive/v3",GFOLDER="application/vnd.google-apps.folder",GOPT="supportsAllDrives=true";
+function gdHasTok(){return !!GD.token&&Date.now()<GD.exp;}
+function gdLoadGis(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();if(GD._gisP)return GD._gisP;
+ GD._gisP=new Promise(function(res,rej){var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=function(){res();};s.onerror=function(){GD._gisP=null;rej(new Error("không tải được thư viện đăng nhập Google (kiểm tra mạng)"));};document.head.appendChild(s);});return GD._gisP;}
+function gdAuth(){if(gdHasTok())return Promise.resolve();if(!GD.cid)return Promise.reject(new Error("chưa cài Google Client ID"));
+ if(GD._authP)return GD._authP;
+ GD._authP=gdLoadGis().then(function(){return new Promise(function(res,rej){
+  var tc=google.accounts.oauth2.initTokenClient({client_id:GD.cid,scope:"https://www.googleapis.com/auth/drive",
+   callback:function(r){if(r.error){rej(new Error(r.error_description||r.error));return;}GD.token=r.access_token;GD.exp=Date.now()+(Number(r.expires_in||3600)-120)*1000;
+    try{sessionStorage.setItem("ards_gtok",JSON.stringify({t:GD.token,exp:GD.exp}));}catch(e){}gdBadge();res();},
+   error_callback:function(e){rej(new Error(e&&e.type==="popup_closed"?"đã đóng cửa sổ đăng nhập":"không mở được cửa sổ đăng nhập Google (cho phép pop-up rồi bấm lại)"));}});
+  tc.requestAccessToken({prompt:localStorage.getItem("ards_gauthed")?"":"consent",login_hint:(GD.cfg&&GD.cfg.email)||""});});})
+ .then(function(){localStorage.setItem("ards_gauthed","1");GD._authP=null;},function(e){GD._authP=null;gdBadge();throw e;});return GD._authP;}
+async function gfetch(url,opt,again){opt=opt||{};if(!gdHasTok())await gdAuth();var o=Object.assign({},opt,{headers:Object.assign({},opt.headers||{},{Authorization:"Bearer "+GD.token})});
+ var r;try{r=await fetch(url,o);}catch(e){throw new Error("mất kết nối mạng tới Google Drive");}
+ if(r.status===401&&!again){GD.token=null;GD.exp=0;try{sessionStorage.removeItem("ards_gtok");}catch(e){}gdBadge();await gdAuth();return gfetch(url,opt,true);}
+ if(!r.ok){var t="";try{t=(await r.text()).slice(0,180);}catch(e){}var er=new Error("Google Drive "+r.status+(t?": "+t:""));if(r.status===404)er.name="NotFoundError";throw er;}return r;}
+function gdNF(n){var e=new Error("Không thấy \""+n+"\" trên Google Drive");e.name="NotFoundError";return e;}
+function GFile(id,name,parent){this.kind="file";this.id=id;this.name=name;this.parent=parent||null;}
+GFile.prototype.getFile=async function(){if(!this.id)throw gdNF(this.name);var r=await gfetch(GAPI+"/files/"+this.id+"?alt=media&"+GOPT);var b=await r.blob();return new File([b],this.name,{type:b.type||"application/octet-stream"});};
+GFile.prototype.createWritable=async function(){var self=this,parts=[];return {write:async function(d){parts.push(d&&d.data!==undefined?d.data:d);},close:async function(){await self._up(new Blob(parts));}};};
+GFile.prototype._up=async function(blob){if(this.id){await gfetch(GUP+"/files/"+this.id+"?uploadType=media&"+GOPT,{method:"PATCH",body:blob});return;}
+ var fd=new FormData();fd.append("metadata",new Blob([JSON.stringify({name:this.name,parents:[this.parent.id]})],{type:"application/json"}));fd.append("file",blob);
+ var r=await gfetch(GUP+"/files?uploadType=multipart&fields=id&"+GOPT,{method:"POST",body:fd});this.id=(await r.json()).id;if(this.parent)this.parent._inv();};
+GFile.prototype.queryPermission=async function(){return gdHasTok()?"granted":"prompt";};
+GFile.prototype.requestPermission=async function(){try{await gdAuth();return "granted";}catch(e){toast("Google Drive: "+e.message);return "denied";}};
+function GDir(id,name){this.kind="directory";this.id=id;this.name=name;this._c=null;this._t=0;}
+GDir.prototype._inv=function(){this._c=null;};
+GDir.prototype._list=async function(){if(this._c&&Date.now()-this._t<20000)return this._c;var out=[],pt="";
+ do{var r=await gfetch(GAPI+"/files?q="+encodeURIComponent("'"+this.id+"' in parents and trashed=false")+"&fields="+encodeURIComponent("nextPageToken,files(id,name,mimeType,size)")+"&pageSize=1000&includeItemsFromAllDrives=true&"+GOPT+(pt?"&pageToken="+encodeURIComponent(pt):""));var j=await r.json();out=out.concat(j.files||[]);pt=j.nextPageToken;}while(pt);
+ this._c=out;this._t=Date.now();return out;};
+GDir.prototype._mk=function(f){return f.mimeType===GFOLDER?new GDir(f.id,f.name):new GFile(f.id,f.name,this);};
+GDir.prototype.entries=async function*(){var l=await this._list();for(var i=0;i<l.length;i++){var f=l[i];if(/^application\/vnd\.google-apps\./.test(f.mimeType)&&f.mimeType!==GFOLDER)continue;yield [f.name,this._mk(f)];}};
+GDir.prototype._find=async function(n,dir){var w=nfc(n);return (await this._list()).find(function(f){return nfc(f.name)===w&&((f.mimeType===GFOLDER)===!!dir);});};
+GDir.prototype.getFileHandle=async function(n,o){var f=await this._find(n,false);if(f)return new GFile(f.id,f.name,this);if(o&&o.create)return new GFile(null,n,this);throw gdNF(n);};
+GDir.prototype.getDirectoryHandle=async function(n,o){var f=await this._find(n,true);if(f)return new GDir(f.id,f.name);if(!(o&&o.create))throw gdNF(n);
+ var r=await gfetch(GAPI+"/files?fields=id,name&"+GOPT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n,mimeType:GFOLDER,parents:[this.id]})});var j=await r.json();this._inv();return new GDir(j.id,j.name);};
+GDir.prototype.removeEntry=async function(n){var w=nfc(n);var f=(await this._list()).find(function(x){return nfc(x.name)===w;});if(!f)throw gdNF(n);
+ await gfetch(GAPI+"/files/"+f.id+"?"+GOPT,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})});this._inv();};
+GDir.prototype.move=async function(nn){await gfetch(GAPI+"/files/"+this.id+"?"+GOPT,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:nn})});this.name=nn;if(dirHandle&&dirHandle._inv)dirHandle._inv();};
+GDir.prototype.resolve=async function(h){return (h&&h.parent&&h.parent.id===this.id)?[h.name]:null;};
+GDir.prototype.queryPermission=GFile.prototype.queryPermission;GDir.prototype.requestPermission=GFile.prototype.requestPermission;
+function gdBadge(){var b=$("gconn");if(!b)return;if(!GD.on){b.textContent="☁️ Google Drive";b.className="badge off";b.title="Đồng bộ thẳng data_records.xlsx và folder bệnh nhân trên Google Drive (dùng cho điện thoại)";return;}
+ var ok=gdHasTok();b.textContent=ok?"● ☁️ Drive":"☁️ Drive — bấm để đăng nhập";b.className="badge "+(ok?"live":"off");b.title="Đang dùng Google Drive: "+(GD.cfg.path||GD.cfg.fname)+(ok?" (bấm để ngắt Google Drive)":"");}
+async function gdApply(){dirHandle=new GDir(GD.cfg.did,GD.cfg.dname);fileHandle=new GFile(GD.cfg.fid,GD.cfg.fname,dirHandle);}
+async function gdLoadNow(){try{await loadFromFile();setConn(fileHandle.name+" (Drive)",true);setDConn(true);gdBadge();}catch(e){toast("Google Drive: "+e.message);setConn(GD.cfg.fname+" (Drive)",false);gdBadge();}}
+async function gdPickFile(){var q="name='"+XFILE+"' and trashed=false";
+ var r=await gfetch(GAPI+"/files?q="+encodeURIComponent(q)+"&fields="+encodeURIComponent("files(id,name,parents,modifiedTime)")+"&pageSize=50&includeItemsFromAllDrives=true&corpora=allDrives&"+GOPT);
+ var fs=((await r.json()).files||[]).filter(function(f){return f.parents&&f.parents.length;});if(!fs.length)throw new Error("không tìm thấy "+XFILE+" trên Google Drive của tài khoản này");
+ for(var i=0;i<fs.length;i++){var p=[],id=fs[i].parents[0];for(var d=0;d<4&&id;d++){try{var x=await (await gfetch(GAPI+"/files/"+id+"?fields=id,name,parents&"+GOPT)).json();p.unshift(x.name);if(d===0)fs[i].dname=x.name;id=x.parents&&x.parents[0];}catch(e){break;}}fs[i].path=p.join(" / ");}
+ if(fs.length===1)return fs[0];
+ var msg="Tìm thấy "+fs.length+" file "+XFILE+" trên Drive. Nhập số thứ tự file muốn dùng:\n\n"+fs.map(function(f,i){return (i+1)+". "+f.path+"  (sửa "+String(f.modifiedTime||"").slice(0,10)+")";}).join("\n");
+ var a=parseInt(prompt(msg,"1"),10);if(!(a>=1&&a<=fs.length))throw new Error("chưa chọn file");return fs[a-1];}
+async function gdConnect(){
+ if(GD.on&&gdHasTok()){if(confirm("Đang dùng Google Drive ("+(GD.cfg.path||GD.cfg.fname)+").\n\nNgắt Google Drive trên máy này? (Dữ liệu trên Drive giữ nguyên; sau khi ngắt, app quay về lưu trong trình duyệt hoặc file trên máy.)")){localStorage.removeItem("ards_gd");try{sessionStorage.removeItem("ards_gtok");}catch(e){}location.reload();}return;}
+ if(!GD.cid){var c=prompt("Dán Google OAuth Client ID (dạng xxxx.apps.googleusercontent.com):","");if(!c)return;c=c.trim();if(!/\.apps\.googleusercontent\.com$/.test(c)){toast("Client ID không đúng dạng");return;}GD.cid=c;localStorage.setItem("ards_gcid",c);}
+ try{await gdAuth();
+  if(!GD.on){toast("Đang tìm "+XFILE+" trên Google Drive…");var f=await gdPickFile();
+   GD.cfg={fid:f.id,fname:f.name,did:f.parents[0],dname:f.dname||"Data",path:f.path};localStorage.setItem("ards_gd",JSON.stringify(GD.cfg));GD.on=true;}
+  await gdApply();toast("Đang nạp dữ liệu từ Google Drive…");await gdLoadNow();
+ }catch(e){toast("Google Drive: "+e.message);gdBadge();}}
+async function gdBoot(){await gdApply();setConn(GD.cfg.fname+" (Drive)",false);setDConn(false);gdBadge();
+ if(gdHasTok()){await gdLoadNow();return;}
+ toast("Đang dùng Google Drive — chạm vào màn hình hoặc bấm ☁️ Drive để đăng nhập");
+ var go=async function(ev){if(ev&&ev.target&&ev.target.closest&&ev.target.closest("#gconn"))return;document.removeEventListener("pointerup",go,true);try{await gdAuth();await gdLoadNow();}catch(e){toast("Google Drive: "+e.message+" — bấm ☁️ Drive để thử lại");}};
+ document.addEventListener("pointerup",go,true);}
+/* Khi bật Google Drive, nút 🔗 và 📁 dùng Drive; máy không hỗ trợ ghi file trực tiếp thì gợi ý Drive */
+var _cfOrig=connectFile,_cdOrig=connectDir;
+connectFile=function(p){if(GD.on||!window.showOpenFilePicker)return gdConnect();return _cfOrig(p);};
+connectDir=function(p){if(GD.on||!window.showDirectoryPicker)return gdConnect();return _cdOrig(p);};
+/* Ghi nhận thời điểm sửa của từng bệnh nhân để gộp đúng khi nhập trên nhiều máy (bản sửa sau thắng) */
+var MTSHEET="THOI_DIEM_SUA";
+var _putSrcOrig=putSrcSheet;putSrcSheet=function(wb){_putSrcOrig(wb);var a=[["stt","sua_luc_ms"]];records.forEach(function(r){var k=sttKey(r);if(k&&r._mt)a.push([Number(k),Number(r._mt)]);});wb.Sheets[MTSHEET]=XLSX.utils.aoa_to_sheet(a);if(!wb.SheetNames.includes(MTSHEET))wb.SheetNames.push(MTSHEET);};
+var _readSrcOrig=readSrcSheet;readSrcSheet=function(wb,recs){_readSrcOrig(wb,recs);var ws=wb.Sheets[MTSHEET];if(!ws)return;var m={};XLSX.utils.sheet_to_json(ws,{header:1,defval:""}).slice(1).forEach(function(r){var k=parseInt(r[0],10);if(!isNaN(k))m[String(k)]=Number(r[1])||0;});recs.forEach(function(r){var k=sttKey(r);if(k&&m[k])r._mt=m[k];});};
+
 (async()=>{setHdrH();renderList();calcBMI();markAll();applyTLock();computeElig();newScreen();setConn(null,false);setDConn(false);
+  gdBadge();if(GD.on){gdBoot();return;}if(GD.cid||!window.showOpenFilePicker)gdLoadGis().catch(function(){});
   try{const dh=await idbGet("dir");if(dh){dirHandle=dh;const g=(await dh.queryPermission({mode:"readwrite"}))==="granted";setDConn(g);
       if(!g){const _recoD=async()=>{document.removeEventListener("pointerup",_recoD,true);if(await dirReady(true)){setDConn(true);await syncAllFolders();}};document.addEventListener("pointerup",_recoD,true);}}}catch(e){}
   try{const h=await idbGet("handle");
