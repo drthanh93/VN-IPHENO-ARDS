@@ -39,6 +39,7 @@ input,select{font:inherit;padding:6px 7px;border:1px solid #cfd8e3;border-radius
 input:focus,select:focus{outline:2px solid #2E75B6aa;border-color:#2E75B6}
 input.ro{background:#eef1f4;color:#555}
 input.empty,select.empty{background:#fdecec;border-color:#e74c3c}
+td.rhide>*{visibility:hidden}td.rhide{background:#f1f1f1}td.rwarn input,td.rwarn select{outline:2px solid #e67e22}
 input.locked,select.locked{background:#d9d9d9!important;color:#777!important;cursor:not-allowed}
 #statsmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;overflow:auto}
 .statscard{background:#fff;max-width:780px;margin:40px auto;border-radius:12px;padding:18px 22px 24px;position:relative;box-shadow:0 12px 44px rgba(0,0,0,.35)}
@@ -519,9 +520,17 @@ function clearAutofill(){curSrc={};}
 function markAll(){ORDER.forEach(c=>{const e=$(c);if(e)markField(e);});}
 var TLOCK={3:[],7:[],14:[],21:[],28:[]};ORDER.forEach(function(c){if(/^(nuoctieu|bilandich)_d/.test(c))return;var m=c.match(/_d(3|7|14|21|28)$/);if(m)TLOCK[+m[1]].push(c);});
 function reachDays(){var ve=$("ngayvaovien"),ke=$("ngayvaokhoa"),de=$("ngay_d0"),te=$("tg_nv");if(!ve||!ke||!te)return null;var v=ve.value,k=(de&&de.value)||ke.value,nv=parseFloat(te.value);if(!v||!k||isNaN(nv))return null;var dv=new Date(v),dk=new Date(k);if(isNaN(dv.getTime())||isNaN(dk.getTime()))return null;var pre=Math.round((dk-dv)/86400000);return nv-pre;}
-function applyTLock(){var d=reachDays();[3,7,14,21,28].forEach(function(n){var lock=(d!==null&&d<n);TLOCK[n].forEach(function(c){var e=$(c);if(!e)return;e.disabled=lock;e.classList.toggle("locked",lock);markField(e);});});}
+/* Hỗ trợ hô hấp: chỉ hiện các ô hợp với phương thức đã chọn ở từng thời điểm (1 thở máy xâm lấn, 2 NIV, 3 HFNC); chưa chọn thì hiện tất cả */
+var RESP_F={mode:["1"],peep:["1"],ppla:["1"],ppeak:["1"],crs:["1"],vt:["1"],dp:["1"],mv:["1"],hfnc_flow:["3"],epap:["2"],ps_niv:["2"]};
+function applyResp(){var rows={},anySel=false;["d0","d3","d7","d14","d21","d28"].forEach(function(t){var h=_v("hotro_"+t);if(h)anySel=true;
+  Object.keys(RESP_F).concat(["ri"]).forEach(function(f){var id=f==="ri"?(t==="d0"?"ri":null):f+"_"+t;if(!id)return;var e=$(id);if(!e)return;var td=e.closest("td"),tr=e.closest("tr");
+   var ok=!h||(f==="ri"?h==="1":RESP_F[f].indexOf(String(h))>=0);var keep=!ok&&String(e.value).trim()!=="";
+   td.classList.toggle("rhide",!ok&&!keep);td.classList.toggle("rwarn",keep);td.title=keep?"Có số liệu nhưng không phù hợp phương thức hỗ trợ hô hấp đã chọn — kiểm tra lại":(!ok?"Không áp dụng với phương thức hỗ trợ hô hấp đã chọn":"");
+   var R=rows[f]||(rows[f]={tr:tr,show:false});if((h&&ok)||keep)R.show=true;});});
+ Object.keys(rows).forEach(function(f){rows[f].tr.style.display=(!anySel||rows[f].show)?"":"none";});}
+function applyTLock(){try{applyResp();}catch(e){}var d=reachDays();[3,7,14,21,28].forEach(function(n){var lock=(d!==null&&d<n);TLOCK[n].forEach(function(c){var e=$(c);if(!e)return;e.disabled=lock;e.classList.toggle("locked",lock);markField(e);});});}
 document.addEventListener("input",e=>{if(e.target&&FIELDSET.has(e.target.id)){delete curSrc[e.target.id];markField(e.target);}});
-document.addEventListener("input",calcCCI);document.addEventListener("change",calcCCI);
+document.addEventListener("input",calcCCI);document.addEventListener("change",calcCCI);document.addEventListener("change",function(e){if(e.target&&/^hotro_d\d+$/.test(e.target.id))applyResp();});document.addEventListener("input",function(e){var t=e.target;if(t&&t.closest&&t.closest("td.rwarn"))applyResp();});
 document.addEventListener("change",e=>{if(e.target&&FIELDSET.has(e.target.id)){delete curSrc[e.target.id];markField(e.target);}});
 ["tg_nv","ngayvaovien","ngayvaokhoa","ngay_d0"].forEach(function(id){var el=$(id);if(el){el.addEventListener("input",applyTLock);el.addEventListener("change",applyTLock);}});
 ["scr_tuoi18","scr_ards","scr_pf","scr_kdongy","scr_tho72h","scr_tv24h","scr_dieutri"].forEach(function(id){var el=$(id);if(el){el.addEventListener("input",computeElig);el.addEventListener("change",computeElig);}});
