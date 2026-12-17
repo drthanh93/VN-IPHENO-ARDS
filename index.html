@@ -803,10 +803,12 @@ function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve(true);if(window._
 function _fold(s){return nfc(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/\s+/g," ").trim().toUpperCase();}
 function _lbl(id){var e=$(id);if(!e)return id;var tr=e.closest("tr"),th=tr&&tr.querySelector("th.rowh");if(th)return th.textContent;var l=document.querySelector('label[for="'+id+'"]');return l?l.textContent:id;}
 function _shown(id,v){var e=$(id);if(e&&e.tagName==="SELECT"){var o=Array.from(e.options).find(function(x){return x.value===String(v);});return o?o.text:v;}return v;}
-function pickTP(tp){if(editIdx===null||!records[editIdx]){toast("Hãy mở bệnh nhân ở danh sách bên trái bằng ✏️ (bệnh nhân mới: nhập STT rồi Cmd/Ctrl+S để lưu trước)");return;}
+function pickTP(tp){if(editIdx===null||!records[editIdx]){if(!_formHasData()){toast("Hãy mở bệnh nhân ở danh sách bên trái bằng ✏️, hoặc nhập Họ tên bệnh nhân mới trước khi thêm file");return;}if(!form2Editable)setForm2Editable(true);_tpPick=tp;var f0=$("tpfile");f0.value="";f0.click();return;}
  if(!form2Editable){setForm2Editable(true);$("who").textContent="Đang sửa: "+label(records[editIdx],editIdx);}
  _tpPick=tp;var f=$("tpfile");f.value="";f.click();}
-async function onTPFiles(fl){var files=Array.from(fl||[]);if(!files.length||!_tpPick)return;var tp=_tpPick;if(tp==="hc")return onHCFiles(files);var n=parseInt(tp.slice(1),10);
+function _formHasData(){return ORDER.some(function(c){if(c==="bmi"||c==="cci"||c==="stt")return false;if(typeof DEF_IDS_CM!=="undefined"&&(DEF_IDS_CM.indexOf(c)>=0||DEF_IDS_YT.indexOf(c)>=0||c==="benhnenkhac"))return false;var e=$(c);return e&&!e.readOnly&&String(e.value).trim()!=="";});}
+async function onTPFiles(fl){var files=Array.from(fl||[]);if(!files.length||!_tpPick)return;
+ if(editIdx===null||!records[editIdx]){await saveRec();if(editIdx===null||!records[editIdx]){toast("Chưa lưu được bệnh nhân mới nên chưa thêm file được");return;}}var tp=_tpPick;if(tp==="hc")return onHCFiles(files);var n=parseInt(tp.slice(1),10);
  toast("Đang đọc "+files.length+" file…");var ok=await loadPdfJs();
  var res={tp:tp,files:[],cand:{},warn:[],strong:false};var hn=_fold(_v("hoten"));
  var d0=_v("ngay_d0"),exp=null;if(d0){var dd=new Date(d0);dd.setDate(dd.getDate()+n);exp=dd;}
