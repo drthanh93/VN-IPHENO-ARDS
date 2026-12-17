@@ -232,8 +232,6 @@ td.ucell{position:relative}td.ucell::after{content:attr(data-u);position:absolut
  <span id="who" class="badge">Bệnh nhân mới</span>
  <span class="sp"></span>
  <span id="gconn" class="badge off" style="cursor:pointer;display:none" onclick="gdConnect()">☁️ Google Drive</span>
- <span id="conn" class="badge off" style="cursor:pointer;display:none" title="Bấm để kết nối / kết nối lại file dữ liệu" onclick="connectFile(!fileHandle)">🔗 Kết nối data_records.xlsx</span>
- <span id="dconn" class="badge off" style="cursor:pointer;display:none" title="Bấm để kết nối thư mục Data (nơi chứa folder hồ sơ từng bệnh nhân). Giữ Shift khi bấm để chọn lại thư mục khác." onclick="connectDir(!dirHandle||event.shiftKey)">📁 Kết nối thư mục Data</span>
  <button class="alt" onclick="printCRF()">🖨 In phiếu (PDF)</button>
  <span id="savestat" class="badge" title="Dữ liệu lưu ngay trong trình duyệt của máy này. Bấm ⬇ Xuất Excel để có file data_records.xlsx.">💾 Lưu trong máy</span>
  <button class="alt" onclick="exportXLSX()">⬇ Xuất Excel</button>
@@ -498,7 +496,7 @@ td.ucell{position:relative}td.ucell::after{content:attr(data-u);position:absolut
 </div>
 <div class="note">
  <b>Hai file tách riêng:</b> <b>data.xlsx</b> là BẢN MẪU (dropdown, từ điển biến, phiếu CRF) — chỉ để tra cứu, app không đụng tới. <b>data_records.xlsx</b> là FILE DỮ LIỆU — nơi app tự đọc/ghi danh sách bệnh nhân (sheet <b>NHẬP LIỆU</b>, cột theo đúng mã biến).<br>
- <b>Đính kèm file:</b> ở bảng CHỈ SỐ THEO THỜI ĐIỂM, bấm <b>📎 File</b> dưới D0/D3/…/D28 để chọn PDF kết quả (KMĐM, sinh hoá, huyết học); app tự đọc, cho xem lại rồi mới điền vào cột thời điểm đó, và lưu file vào folder bệnh nhân với tiền tố D0_, D3_… (ô lấy từ file tô xanh, ô nhập/sửa tay tô cam, ô chưa nhập tô đỏ). File đã thêm hiện ngay dưới nút 📎 của từng ngày (số trong ngoặc = số ô lấy từ file đó); bấm tên để mở, bấm ✕ để xoá file và các ô số liệu lấy từ file đó.<br>
+ <b>Đính kèm file:</b> ở bảng CHỈ SỐ THEO THỜI ĐIỂM, bấm <b>📎 File</b> dưới D0/D3/…/D28 để chọn PDF kết quả (KMĐM, sinh hoá, huyết học); app tự đọc, cho xem lại rồi mới điền vào cột thời điểm đó, và lưu file gốc lên máy chủ với tiền tố D0_, D3_… (ô lấy từ file tô xanh, ô nhập/sửa tay tô cam, ô chưa nhập tô đỏ). File đã thêm hiện ngay dưới nút 📎 của từng ngày (số trong ngoặc = số ô lấy từ file đó); bấm tên để mở, bấm ✕ để xoá file và các ô số liệu lấy từ file đó.<br>
  <b>Mục Hành chính &amp; Bệnh lý nền:</b> bấm <b>📎 File</b> đầu mục để thêm Tóm tắt khám bệnh / Giấy ra viện — app tự điền họ tên, giới, tuổi, số hồ sơ/bệnh án, ngày vào viện, cân nặng, chiều cao, thời gian nằm viện và bệnh nền ghi trong tiền sử (bệnh nền từ mã ICD chỉ đề xuất, không tick sẵn).<br>
  <b>Lưu dữ liệu:</b> bấm <b>💾</b> là bệnh nhân được lưu ngay trong trình duyệt của máy đang dùng, không cần kết nối file. Khi cần file Excel, bấm <b>⬇ Xuất Excel</b> và chọn chỗ lưu (file gồm sheet NHẬP LIỆU, NGUON_DU_LIEU, THOI_DIEM_SUA như trước). Muốn đưa dữ liệu từ máy khác hoặc từ data_records.xlsx cũ vào, bấm <b>📤 Nhập Excel</b> (gộp theo STT, bản sửa sau thắng). <b>Nên xuất Excel thường xuyên</b> để có bản dự phòng: xoá dữ liệu trình duyệt sẽ mất số liệu chưa xuất.
 </div>
@@ -694,7 +692,7 @@ function mergeRecs(first,second){var map={},out=[],added=0,repl=0;
   first.forEach(function(r){out.push(r);var k=sttKey(r);if(k)map[k]=r;});
   second.forEach(function(r){var k=sttKey(r);if(k&&map[k]){var f=map[k];if((Number(r._mt)||0)>(Number(f._mt)||0)){if(f._scr&&!r._scr)r._scr=f._scr;if(f._pid&&!r._pid)r._pid=f._pid;out[out.indexOf(f)]=r;map[k]=r;repl++;return;}if(r._scr&&!f._scr)f._scr=r._scr;return;}if(k&&TOMB.has(k))return;out.push(r);added++;if(k)map[k]=r;});
   return {recs:out,added:added,repl:repl};}
-async function connectFile(pickNew){
+async function connectFile(pickNew){fileHandle=null;return; /* đã bỏ: dữ liệu lưu online */
   if(window._recoBusy)return;
   if(!window.showOpenFilePicker){toast("Trình duyệt không hỗ trợ ghi trực tiếp. Hãy dùng Chrome/Edge.");return;}
   try{
@@ -747,7 +745,7 @@ function setDConn(live){const b=$("dconn");if(!b)return;if(dirHandle){b.textCont
 function nfc(s){return String(s==null?"":s).normalize("NFC");}
 function folderName(r){var k=sttKey(r);if(!k)return null;var nm=nfc(r.hoten||"").replace(/[\/\\:*?"<>|\u0000-\u001f]/g," ").replace(/\s+/g," ").trim().replace(/^\.+/,"").replace(/[. ]+$/,"");return k.padStart(3,"0")+(nm?" - "+nm:"");}
 function sttOfFolder(n){var m=nfc(n).match(/^(\d{1,4})(?:\s*-.*)?$/);return m?String(parseInt(m[1],10)):null;}
-async function dirReady(ask){if(!dirHandle)return false;const o={mode:"readwrite"};try{if((await dirHandle.queryPermission(o))==="granted")return true;if(ask&&(await dirHandle.requestPermission(o))==="granted")return true;}catch(e){}return false;}
+async function dirReady(ask){return false;if(!dirHandle)return false;const o={mode:"readwrite"};try{if((await dirHandle.queryPermission(o))==="granted")return true;if(ask&&(await dirHandle.requestPermission(o))==="granted")return true;}catch(e){}return false;}
 async function findPtDir(k,want){if(!k)return null;var hit=null;for await(const [n,h] of dirHandle.entries()){if(h.kind!=="directory"||sttOfFolder(n)!==k)continue;if(want&&nfc(n)===want)return h;if(!hit)hit=h;}return hit;}
 async function copyDir(src,dst){for await(const [n,h] of src.entries()){if(h.kind==="file"){const f=await h.getFile();const nh=await dst.getFileHandle(n,{create:true});const w=await nh.createWritable();await w.write(f);await w.close();}else{await copyDir(h,await dst.getDirectoryHandle(n,{create:true}));}}}
 async function renameDir(h,newName){if(typeof h.move==="function"){try{await h.move(newName);return;}catch(e){}}
@@ -762,7 +760,7 @@ async function ptFolderInfo(r,ask){if(!dirHandle||!(await dirReady(ask)))return 
 async function removePtFolder(info){if(!info)return false;try{await dirHandle.removeEntry(info.h.name,{recursive:true});return true;}catch(e){toast("Không xoá được folder \""+info.h.name+"\": "+e.message);return false;}}
 /* Ca sàng lọc bị chuyển sang KHÔNG đủ tiêu chuẩn: chỉ xoá folder nếu folder còn trống */
 async function dropEmptyFolder(r){try{var fi=await ptFolderInfo(r,false);if(!fi)return;if(fi.n===0)await removePtFolder(fi);else toast("Giữ lại folder \""+fi.h.name+"\" vì đang chứa "+fi.n+" file");}catch(e){}}
-async function connectDir(pickNew){
+async function connectDir(pickNew){dirHandle=null;return; /* đã bỏ: file lưu online */
   if(!window.showDirectoryPicker){toast("Trình duyệt không hỗ trợ tạo folder. Hãy dùng Chrome/Edge.");return;}
   try{
     let h=dirHandle;if(!h&&!pickNew){try{h=await idbGet("dir");}catch(e){}}
@@ -935,13 +933,13 @@ async function renderTPFiles(){var tok=++_tpTok,L={hc:{}},hasDir=false;TPS.forEa
   var sp=document.createElement("span");sp.className="tpfn";sp.textContent=nfc(n);sp.onclick=function(){openTPFile(n);};d.appendChild(sp);if(it.n){var bg=document.createElement("span");bg.className="tpfc";bg.textContent=it.n+" ô";d.appendChild(bg);}
   {var x=document.createElement("span");x.className="tpfx";x.textContent="✕";x.title="Xoá file và các ô số liệu lấy từ file này";x.onclick=function(ev){ev.stopPropagation();delTPFile(t,n);};d.appendChild(x);}
   box.appendChild(d);});});}
-async function openTPFile(n){if(cloudFilesOn())return cloudOpen(n);try{var dh=await ptDirHandle(true);if(!dh){toast("File gốc không lưu trong phần mềm — mở file trên máy");return;}var f=await (await dh.getFileHandle(n)).getFile();var u=URL.createObjectURL(f);window.open(u,"_blank");setTimeout(function(){URL.revokeObjectURL(u);},60000);}catch(e){toast("Không mở được "+n+": "+e.message);}}
+async function openTPFile(n){if(cloudFilesOn())return cloudOpen(n);try{var dh=await ptDirHandle(true);if(!dh){toast("Chưa đăng nhập nên chưa mở được file trên máy chủ");return;}var f=await (await dh.getFileHandle(n)).getFile();var u=URL.createObjectURL(f);window.open(u,"_blank");setTimeout(function(){URL.revokeObjectURL(u);},60000);}catch(e){toast("Không mở được "+n+": "+e.message);}}
 async function delTPFile(t,n){
  var dh=null;try{if(!cloudFilesOn())dh=await ptDirHandle(true);}catch(e){}
  var ids=ORDER.filter(function(id){return curSrc[id]===n;});
  var lst=ids.slice(0,25).map(function(id){return "  • "+_lbl(id)+" "+(id.match(/_(d\d+)$/)||["",""])[1].toUpperCase()+" = "+_shown(id,_v(id));}).join("\n")+(ids.length>25?"\n  …":"");
  if(!confirm("Xoá file \""+n+"\" khỏi "+(cloudFilesOn()?"máy chủ":"folder bệnh nhân")+"?"+(ids.length?("\n\n"+ids.length+" ô số liệu lấy từ file này cũng sẽ bị XOÁ:\n"+lst):"\n\nKhông có ô số liệu nào đang lấy từ file này.")+"\n\n(Ô đã sửa tay — màu cam — được giữ lại.)"))return;
- var msg="";if(cloudFilesOn()){msg=await cloudDel(n);}else if(dh){try{await dh.removeEntry(n);}catch(e){if(e.name!=="NotFoundError")msg=" · không xoá được file: "+e.message;}}else msg=" · chưa kết nối thư mục Data nên file chưa bị xoá";
+ var msg="";if(cloudFilesOn()){msg=await cloudDel(n);}else if(dh){try{await dh.removeEntry(n);}catch(e){if(e.name!=="NotFoundError")msg=" · không xoá được file: "+e.message;}}else msg=" · chưa đăng nhập nên file trên máy chủ chưa bị xoá";
  ids.forEach(function(id){var e=$(id);if(e)e.value="";delete curSrc[id];});calcDerived();markAll();applyTLock();
  var ok=await quietSave();renderTPFiles();toast("Đã xoá "+n+(ids.length?(" và "+ids.length+" ô số liệu"):"")+msg+(ok?" · đã lưu ✔":""));}
 (function(){var _ff=fillForm;fillForm=function(o){_ff(o);renderTPFiles();};var _ca=clearAll;clearAll=function(){_ca();renderTPFiles();};var _se=setForm2Editable;setForm2Editable=function(on){_se(on);renderTPFiles();try{renderList();}catch(e){}};
