@@ -12,5 +12,16 @@ service cloud.firestore {
     match /ards_patients/{stt} {
       allow read, write: if member();
     }
+    // Tab 1 — danh sách ca sàng lọc
+    match /ards_screen/{id} {
+      allow read, write: if member();
+    }
+    // File PDF gốc (thông tin file + các mảnh dữ liệu)
+    match /ards_files/{fid} {
+      allow read, write: if member();
+      match /c/{part} {
+        allow read, write, delete: if member();
+      }
+    }
   }
 }

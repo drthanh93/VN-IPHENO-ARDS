@@ -287,7 +287,7 @@ td.ucell{position:relative}td.ucell::after{content:attr(data-u);position:absolut
    </section></div></div>
   </div>
   <div id="tab2" class="pane active"><div class="row"><aside class="side"><h3>Danh sách bệnh nhân (<span id="cnt">0</span>)</h3><ul class="plist" id="plist"></ul></aside><div class="col1"><div class="srcleg"><span><i style="background:#fdecec;border-color:#e74c3c"></i>Chưa nhập</span><span><i style="background:#e2f4e8;border-color:#2e8b57"></i>Lấy từ file (📎)</span><span><i style="background:#fdebd3;border-color:#e67e22"></i>Nhập / sửa tay</span><span><i style="background:#eef1f4;border-color:#cfd8e3"></i>Tự tính / không nhập được</span></div><section><h2 style="border-left:6px solid #1F4E79"><span style="color:#1F4E79">HÀNH CHÍNH &amp; BỆNH LÝ NỀN</span></h2>
-<div class="hcbar"><button class="upbtn" title="Thêm file hành chính (PDF: Tóm tắt khám bệnh, Giấy ra viện…): tự đọc và điền mục Hành chính &amp; Bệnh lý nền, đồng thời lưu file vào folder bệnh nhân (giữ nguyên tên file)" onclick="pickTP('hc')">📎 File</button><div class="tpfiles hcfiles" id="tpf_hc"></div></div>
+<div class="hcbar"><button class="upbtn" title="Thêm file hành chính (PDF: Tóm tắt khám bệnh, Giấy ra viện…): tự đọc và điền mục Hành chính &amp; Bệnh lý nền, đồng thời lưu file gốc lên máy chủ (giữ nguyên tên file)" onclick="pickTP('hc')">📎 File</button><div class="tpfiles hcfiles" id="tpf_hc"></div></div>
 <div class="grid">
 <div class="fld"><label for="ngaynhap" title="Ngày nhập bệnh nhân vào phần mềm (tự điền ngày hôm nay khi thêm mới); dùng để sắp xếp STT khi nhập Excel">Ngày nhập</label><input id="ngaynhap" type="date" title="Ngày nhập bệnh nhân vào phần mềm (tự điền khi thêm mới)"></div>
 <div class="fld"><label for="stt" title="Số thứ tự bệnh nhân trong nghiên cứu">STT</label><input id="stt" type="number" step="any" title="Số thứ tự bệnh nhân trong nghiên cứu"></div>
@@ -348,7 +348,7 @@ td.ucell{position:relative}td.ucell::after{content:attr(data-u);position:absolut
 <div class="fld"><label for="gcs" title="Thang điểm hôn mê Glasgow trước khi đặt nội khí quản">GCS trước đặt NKQ (điểm)</label><input id="gcs" type="number" step="any" title="Thang điểm hôn mê Glasgow trước khi đặt nội khí quản (đơn vị: điểm)"></div>
 </div>
 </section><section><h2 style="border-left:6px solid #548235"><span style="color:#548235">CHỈ SỐ THEO THỜI ĐIỂM (D0 → D28)</span></h2>
-<div class="twm"><table class="long merged"><thead><tr><th class="rowh">Chỉ số / Thời điểm</th><th>D0<button class="upbtn" title="Thêm file kết quả (PDF) của D0: tự đọc và điền số liệu thời điểm D0, đồng thời lưu file vào folder bệnh nhân" onclick="pickTP('d0')">📎 File</button><div class="tpfiles" id="tpf_d0"></div></th><th>D3<button class="upbtn" title="Thêm file kết quả (PDF) của D3: tự đọc và điền số liệu thời điểm D3, đồng thời lưu file vào folder bệnh nhân" onclick="pickTP('d3')">📎 File</button><div class="tpfiles" id="tpf_d3"></div></th><th>D7<button class="upbtn" title="Thêm file kết quả (PDF) của D7: tự đọc và điền số liệu thời điểm D7, đồng thời lưu file vào folder bệnh nhân" onclick="pickTP('d7')">📎 File</button><div class="tpfiles" id="tpf_d7"></div></th><th>D14<button class="upbtn" title="Thêm file kết quả (PDF) của D14: tự đọc và điền số liệu thời điểm D14, đồng thời lưu file vào folder bệnh nhân" onclick="pickTP('d14')">📎 File</button><div class="tpfiles" id="tpf_d14"></div></th><th>D21<button class="upbtn" title="Thêm file kết quả (PDF) của D21: tự đọc và điền số liệu thời điểm D21, đồng thời lưu file vào folder bệnh nhân" onclick="pickTP('d21')">📎 File</button><div class="tpfiles" id="tpf_d21"></div></th><th>D28<button class="upbtn" title="Thêm file kết quả (PDF) của D28: tự đọc và điền số liệu thời điểm D28, đồng thời lưu file vào folder bệnh nhân" onclick="pickTP('d28')">📎 File</button><div class="tpfiles" id="tpf_d28"></div></th></tr></thead><tbody>
+<div class="twm"><table class="long merged"><thead><tr><th class="rowh">Chỉ số / Thời điểm</th><th>D0<button class="upbtn" title="Thêm file kết quả (PDF) của D0: tự đọc và điền số liệu thời điểm D0, đồng thời lưu file gốc lên máy chủ" onclick="pickTP('d0')">📎 File</button><div class="tpfiles" id="tpf_d0"></div></th><th>D3<button class="upbtn" title="Thêm file kết quả (PDF) của D3: tự đọc và điền số liệu thời điểm D3, đồng thời lưu file gốc lên máy chủ" onclick="pickTP('d3')">📎 File</button><div class="tpfiles" id="tpf_d3"></div></th><th>D7<button class="upbtn" title="Thêm file kết quả (PDF) của D7: tự đọc và điền số liệu thời điểm D7, đồng thời lưu file gốc lên máy chủ" onclick="pickTP('d7')">📎 File</button><div class="tpfiles" id="tpf_d7"></div></th><th>D14<button class="upbtn" title="Thêm file kết quả (PDF) của D14: tự đọc và điền số liệu thời điểm D14, đồng thời lưu file gốc lên máy chủ" onclick="pickTP('d14')">📎 File</button><div class="tpfiles" id="tpf_d14"></div></th><th>D21<button class="upbtn" title="Thêm file kết quả (PDF) của D21: tự đọc và điền số liệu thời điểm D21, đồng thời lưu file gốc lên máy chủ" onclick="pickTP('d21')">📎 File</button><div class="tpfiles" id="tpf_d21"></div></th><th>D28<button class="upbtn" title="Thêm file kết quả (PDF) của D28: tự đọc và điền số liệu thời điểm D28, đồng thời lưu file gốc lên máy chủ" onclick="pickTP('d28')">📎 File</button><div class="tpfiles" id="tpf_d28"></div></th></tr></thead><tbody>
 <tr class="grp"><th colspan="7" style="color:#548235;border-left:6px solid #548235">LÂM SÀNG</th></tr>
 <tr><th class="rowh" title="Tần số tim từ monitor">Mạch (lần/phút)</th><td><input id="mach_d0" type="number" step="any" title="Tần số tim từ monitor (đơn vị: lần/phút)"></td><td><input id="mach_d3" type="number" step="any" title="Tần số tim từ monitor (đơn vị: lần/phút)"></td><td><input id="mach_d7" type="number" step="any" title="Tần số tim từ monitor (đơn vị: lần/phút)"></td><td><input id="mach_d14" type="number" step="any" title="Tần số tim từ monitor (đơn vị: lần/phút)"></td><td><input id="mach_d21" type="number" step="any" title="Tần số tim từ monitor (đơn vị: lần/phút)"></td><td><input id="mach_d28" type="number" step="any" title="Tần số tim từ monitor (đơn vị: lần/phút)"></td></tr>
 <tr><th class="rowh" title="Nhiệt độ cơ thể">Nhiệt độ (°C)</th><td><input id="nhietdo_d0" type="number" step="any" title="Nhiệt độ cơ thể (đơn vị: °C)"></td><td><input id="nhietdo_d3" type="number" step="any" title="Nhiệt độ cơ thể (đơn vị: °C)"></td><td><input id="nhietdo_d7" type="number" step="any" title="Nhiệt độ cơ thể (đơn vị: °C)"></td><td><input id="nhietdo_d14" type="number" step="any" title="Nhiệt độ cơ thể (đơn vị: °C)"></td><td><input id="nhietdo_d21" type="number" step="any" title="Nhiệt độ cơ thể (đơn vị: °C)"></td><td><input id="nhietdo_d28" type="number" step="any" title="Nhiệt độ cơ thể (đơn vị: °C)"></td></tr>
@@ -656,7 +656,7 @@ function aoa(){const a=[ORDER.slice()];records.forEach(r=>a.push(ORDER.map(c=>{c
 
 async function saveRec(){if(!form2Editable){toast("Đang ở chế độ xem — bấm ✏️ Sửa ở danh sách trước khi lưu");return;}if(editIdx===null){var _se=$("stt");if(_se&&String(_se.value).trim()===""){_se.value=nextStt();}var _nn=$("ngaynhap");if(_nn&&!_nn.value)_nn.value=todayISO();}const o=collect();o._mt=Date.now();var _oldK=(editIdx!==null&&records[editIdx])?sttKey(records[editIdx]):null;const has=ORDER.some(c=>o[c]!=="");if(!has){toast("Chưa có dữ liệu để lưu");return;}
   if(dupStt(o,editIdx))return;var _newK=sttKey(o);if(_oldK&&_newK!==_oldK){TOMB.add(_oldK);saveTomb();}
-  if(editIdx!==null){var _pv=records[editIdx];if(_pv&&_pv._scr)o._scr=_pv._scr;records[editIdx]=o;}else{records.push(o);editIdx=records.length-1;}
+  if(editIdx!==null){var _pv=records[editIdx];if(_pv&&_pv._scr)o._scr=_pv._scr;if(_pv&&_pv._pid)o._pid=_pv._pid;records[editIdx]=o;}else{records.push(o);editIdx=records.length-1;}
   persistLocal();$("who").textContent="Đang sửa: "+(label(o,editIdx)||"(trống)");renderList();
   setForm2Editable(false);$("who").textContent="Đã lưu: "+(label(o,editIdx)||"(trống)")+" — bấm ✏️ để sửa";
   const ok=await trySaveFile(false);
@@ -692,7 +692,7 @@ function readSrcSheet(wb,recs){var ws=wb.Sheets[SRCSHEET];if(!ws)return;var rows
 /* Gộp theo STT: bản "first" thắng khi trùng STT; bản ghi chỉ có ở "second" được nối thêm (trừ STT đã xoá) */
 function mergeRecs(first,second){var map={},out=[],added=0,repl=0;
   first.forEach(function(r){out.push(r);var k=sttKey(r);if(k)map[k]=r;});
-  second.forEach(function(r){var k=sttKey(r);if(k&&map[k]){var f=map[k];if((Number(r._mt)||0)>(Number(f._mt)||0)){if(f._scr&&!r._scr)r._scr=f._scr;out[out.indexOf(f)]=r;map[k]=r;repl++;return;}if(r._scr&&!f._scr)f._scr=r._scr;return;}if(k&&TOMB.has(k))return;out.push(r);added++;if(k)map[k]=r;});
+  second.forEach(function(r){var k=sttKey(r);if(k&&map[k]){var f=map[k];if((Number(r._mt)||0)>(Number(f._mt)||0)){if(f._scr&&!r._scr)r._scr=f._scr;if(f._pid&&!r._pid)r._pid=f._pid;out[out.indexOf(f)]=r;map[k]=r;repl++;return;}if(r._scr&&!f._scr)f._scr=r._scr;return;}if(k&&TOMB.has(k))return;out.push(r);added++;if(k)map[k]=r;});
   return {recs:out,added:added,repl:repl};}
 async function connectFile(pickNew){
   if(window._recoBusy)return;
@@ -906,10 +906,11 @@ async function applyImport(fill){var R=_imp;if(!R)return;var nf=0;
  toast((fill?("Đã điền "+nf+" ô"):"Không điền ô nào")+" · "+sv.msg+(fill&&nf?(ok?" · đã lưu bệnh nhân ✔":" · đã lưu tạm trong máy"):""));}
 function dupStt(o,idx){var k=sttKey(o);if(!k)return false;var j=records.findIndex(function(x,i){return i!==idx&&sttKey(x)===k;});if(j<0)return false;
   toast("⚠ STT "+k.padStart(3,"0")+" đã thuộc bệnh nhân \""+(records[j].hoten||"")+"\" — hãy đổi STT khác rồi lưu lại");var e=$("stt");if(e){e.classList.add("empty");e.focus();}return true;}
-async function quietSave(){if(editIdx===null||!records[editIdx])return false;var o=collect();o._mt=Date.now();if(dupStt(o,editIdx))return false;var _ok0=sttKey(records[editIdx]),_nk0=sttKey(o);if(_ok0&&_nk0!==_ok0){TOMB.add(_ok0);saveTomb();}var pv=records[editIdx];if(pv&&pv._scr)o._scr=pv._scr;records[editIdx]=o;persistLocal();renderList();xlChanged();try{await trySaveFile(true);}catch(e){}return true;}
+async function quietSave(){if(editIdx===null||!records[editIdx])return false;var o=collect();o._mt=Date.now();if(dupStt(o,editIdx))return false;var _ok0=sttKey(records[editIdx]),_nk0=sttKey(o);if(_ok0&&_nk0!==_ok0){TOMB.add(_ok0);saveTomb();}var pv=records[editIdx];if(pv&&pv._scr)o._scr=pv._scr;if(pv&&pv._pid)o._pid=pv._pid;records[editIdx]=o;persistLocal();renderList();xlChanged();try{await trySaveFile(true);}catch(e){}return true;}
 function tpBase(n){return nfc(n).replace(/^[TD]\d{1,2}\s*[_\- ]\s*/i,"");}
 async function saveTPFiles(R){var P=R.tp==="hc"?"":R.tp.toUpperCase()+"_",names=R.files.map(function(i){return R.tp==="hc"?nfc(i.file.name):P+tpBase(i.file.name);});
  function out(msg){return {msg:msg,names:names};}
+ if(cloudFilesOn())return out(await cloudSaveFiles(R,names));
  if(!dirHandle)return out("đã đọc PDF");
  try{if(!(await dirReady(true)))return out("chưa lưu file (chưa cấp quyền thư mục Data)");var rec=records[editIdx];if(!rec||!sttKey(rec))return out("chưa lưu file (bệnh nhân chưa có STT)");
   await ensurePtFolder(rec);var dh=await findPtDir(sttKey(rec),folderName(rec));if(!dh)return out("không tìm thấy folder bệnh nhân");
@@ -927,20 +928,20 @@ async function ptDirHandle(ask){if(!dirHandle||editIdx===null||!records[editIdx]
 async function renderTPFiles(){var tok=++_tpTok,L={hc:{}},hasDir=false;TPS.forEach(function(t){L[t]={};});
  if(editIdx!==null&&records[editIdx]){
   Object.keys(curSrc).forEach(function(id){var nm=curSrc[id];if(!nm||nm==="f")return;var t=tpOfName(nm)||"hc";if(!L[t])return;(L[t][nm]=L[t][nm]||{n:0,inDir:false}).n++;});
-  try{var dh=await ptDirHandle(false);if(dh){hasDir=true;for await(const [n,h] of dh.entries()){if(h.kind!=="file"||/^(\.|~\$)/.test(n))continue;var t=tpOfName(n)||"hc";(L[t][n]=L[t][n]||{n:0}).inDir=true;}}}catch(e){}}
+  if(cloudFilesOn()){hasDir=true;cloudList(records[editIdx]).forEach(function(m){var t=m.tp||tpOfName(m.name)||"hc";if(!L[t])t="hc";(L[t][m.name]=L[t][m.name]||{n:0}).inDir=true;});}  try{var dh=cloudFilesOn()?null:await ptDirHandle(false);if(dh){hasDir=true;for await(const [n,h] of dh.entries()){if(h.kind!=="file"||/^(\.|~\$)/.test(n))continue;var t=tpOfName(n)||"hc";(L[t][n]=L[t][n]||{n:0}).inDir=true;}}}catch(e){}}
  if(tok!==_tpTok)return;
  ["hc"].concat(TPS).forEach(function(t){var box=$("tpf_"+t);if(!box)return;box.innerHTML="";Object.keys(L[t]).sort().forEach(function(n){var it=L[t][n],miss=hasDir&&!it.inDir;
   var d=document.createElement("div");d.className="tpf"+(miss?" miss":"");d.title=n+(it.n?(" — "+it.n+" ô số liệu lấy từ file này"):" — chưa có ô số liệu nào lấy từ file này")+(miss?" — KHÔNG còn trong folder":"")+" (bấm tên để mở)";
   var sp=document.createElement("span");sp.className="tpfn";sp.textContent=nfc(n);sp.onclick=function(){openTPFile(n);};d.appendChild(sp);if(it.n){var bg=document.createElement("span");bg.className="tpfc";bg.textContent=it.n+" ô";d.appendChild(bg);}
   {var x=document.createElement("span");x.className="tpfx";x.textContent="✕";x.title="Xoá file và các ô số liệu lấy từ file này";x.onclick=function(ev){ev.stopPropagation();delTPFile(t,n);};d.appendChild(x);}
   box.appendChild(d);});});}
-async function openTPFile(n){try{var dh=await ptDirHandle(true);if(!dh){toast("File gốc không lưu trong phần mềm — mở file trên máy");return;}var f=await (await dh.getFileHandle(n)).getFile();var u=URL.createObjectURL(f);window.open(u,"_blank");setTimeout(function(){URL.revokeObjectURL(u);},60000);}catch(e){toast("Không mở được "+n+": "+e.message);}}
+async function openTPFile(n){if(cloudFilesOn())return cloudOpen(n);try{var dh=await ptDirHandle(true);if(!dh){toast("File gốc không lưu trong phần mềm — mở file trên máy");return;}var f=await (await dh.getFileHandle(n)).getFile();var u=URL.createObjectURL(f);window.open(u,"_blank");setTimeout(function(){URL.revokeObjectURL(u);},60000);}catch(e){toast("Không mở được "+n+": "+e.message);}}
 async function delTPFile(t,n){
- var dh=null;try{dh=await ptDirHandle(true);}catch(e){}
+ var dh=null;try{if(!cloudFilesOn())dh=await ptDirHandle(true);}catch(e){}
  var ids=ORDER.filter(function(id){return curSrc[id]===n;});
  var lst=ids.slice(0,25).map(function(id){return "  • "+_lbl(id)+" "+(id.match(/_(d\d+)$/)||["",""])[1].toUpperCase()+" = "+_shown(id,_v(id));}).join("\n")+(ids.length>25?"\n  …":"");
- if(!confirm("Xoá file \""+n+"\" khỏi folder bệnh nhân?"+(ids.length?("\n\n"+ids.length+" ô số liệu lấy từ file này cũng sẽ bị XOÁ:\n"+lst):"\n\nKhông có ô số liệu nào đang lấy từ file này.")+"\n\n(Ô đã sửa tay — màu cam — được giữ lại.)"))return;
- var msg="";if(dh){try{await dh.removeEntry(n);}catch(e){if(e.name!=="NotFoundError")msg=" · không xoá được file: "+e.message;}}else msg=" · chưa kết nối thư mục Data nên file chưa bị xoá";
+ if(!confirm("Xoá file \""+n+"\" khỏi "+(cloudFilesOn()?"máy chủ":"folder bệnh nhân")+"?"+(ids.length?("\n\n"+ids.length+" ô số liệu lấy từ file này cũng sẽ bị XOÁ:\n"+lst):"\n\nKhông có ô số liệu nào đang lấy từ file này.")+"\n\n(Ô đã sửa tay — màu cam — được giữ lại.)"))return;
+ var msg="";if(cloudFilesOn()){msg=await cloudDel(n);}else if(dh){try{await dh.removeEntry(n);}catch(e){if(e.name!=="NotFoundError")msg=" · không xoá được file: "+e.message;}}else msg=" · chưa kết nối thư mục Data nên file chưa bị xoá";
  ids.forEach(function(id){var e=$(id);if(e)e.value="";delete curSrc[id];});calcDerived();markAll();applyTLock();
  var ok=await quietSave();renderTPFiles();toast("Đã xoá "+n+(ids.length?(" và "+ids.length+" ô số liệu"):"")+msg+(ok?" · đã lưu ✔":""));}
 (function(){var _ff=fillForm;fillForm=function(o){_ff(o);renderTPFiles();};var _ca=clearAll;clearAll=function(){_ca();renderTPFiles();};var _se=setForm2Editable;setForm2Editable=function(on){_se(on);renderTPFiles();try{renderList();}catch(e){}};
@@ -1012,7 +1013,7 @@ function mergeImport(local,inc){var out=local.slice(),added=0,repl=0,keep=0,conf
  inc.forEach(function(r){var k=sttKey(r);var i=k?out.findIndex(function(x){return sttKey(x)===k;}):-1;
   if(i>=0&&!sameIdent(out[i],r)){var ik=identKey(r);var j=ik?out.findIndex(function(x){return identKey(x)===ik;}):-1;if(j>=0){i=j;}else{r=Object.assign({},r);r._oldstt=r.stt;r.stt="";out.push(r);added++;conf++;return;}}
   if(i<0){var ik2=identKey(r);if(ik2)i=out.findIndex(function(x){return identKey(x)===ik2;});}
-  if(i>=0){var f=out[i];if((Number(r._mt)||0)>(Number(f._mt)||0)){if(f._scr&&!r._scr)r._scr=f._scr;r=Object.assign({},r);if(sttKey(r)!==sttKey(f)){r._oldstt=r.stt;r.stt=f.stt;}out[i]=r;repl++;}else{if(r._scr&&!f._scr)f._scr=r._scr;keep++;}return;}
+  if(i>=0){var f=out[i];if((Number(r._mt)||0)>(Number(f._mt)||0)){if(f._scr&&!r._scr)r._scr=f._scr;r=Object.assign({},r);if(f._pid&&!r._pid)r._pid=f._pid;if(sttKey(r)!==sttKey(f)){r._oldstt=r.stt;r.stt=f.stt;}out[i]=r;repl++;}else{if(r._scr&&!f._scr)f._scr=r._scr;keep++;}return;}
   if(k&&TOMB.has(k)){skip++;return;}out.push(r);added++;});
  return {recs:out,added:added,repl:repl,keep:keep,conf:conf,skip:skip};}
 function planRenumber(recs){var arr=recs.map(function(r,i){var k=parseInt(r.stt,10);return {r:r,i:i,k:isNaN(k)?1e9:k,d:r.ngaynhap||""};});
@@ -1082,9 +1083,10 @@ function showStats(){var N=records.length;var mb=document.getElementById("statsb
  mb.innerHTML=h;}
 function switchTab(n){[1,2,3,4].forEach(function(i){var p=$("tab"+i),b=$("tabbtn"+i);if(p)p.classList.toggle("active",i===n);if(b)b.classList.toggle("active",i===n);});if(n===4)showStats();if(n===3){renderScoreList();renderScoreTables();}if(n===1)computeElig();window.scrollTo(0,0);}
 var SCREEN;try{SCREEN=JSON.parse(localStorage.getItem("ards_screen_v2"))||[]}catch(e){SCREEN=[]}
+SCREEN.forEach(function(o){if(!o.id)o.id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);});
 var scrEdit=null, scrEditable=true;
 var SCR_INC=["scr_tuoi18","scr_ards","scr_pf"], SCR_EXC=["scr_kdongy","scr_tho72h","scr_tv24h","scr_dieutri"];
-function saveScreenStore(){localStorage.setItem("ards_screen_v2",JSON.stringify(SCREEN));}
+function saveScreenStore(){localStorage.setItem("ards_screen_v2",JSON.stringify(SCREEN));if(typeof fbPushScr==="function"&&!(typeof FB!=="undefined"&&FB.applyingScr))setTimeout(fbPushScr,0);}
 function todayISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");} function pad3(v){return String(v).padStart(3,"0");}
 function scrState(){var inc=SCR_INC.map(function(id){return $(id);});var exc=SCR_EXC.map(function(id){return $(id);});var all=inc.concat(exc);return {touched:all.some(function(e){return e&&e.value!=="";}),full:all.every(function(e){return e&&e.value!=="";}),elig:inc.every(function(e){return e&&e.value==="1";})&&!exc.some(function(e){return e&&e.value==="1";})};}
 function computeElig(){var st=scrState();var b=$("eligBanner");if(b){if(!st.touched){b.className="elig na";b.textContent="Chưa đánh giá tiêu chuẩn chọn mẫu";}else if(st.elig){b.className="elig ok";b.textContent="✓ ĐỦ tiêu chuẩn chọn mẫu — nhận vào nghiên cứu";}else{b.className="elig no";b.textContent="✕ KHÔNG đủ tiêu chuẩn — loại khỏi nghiên cứu";}}}
@@ -1109,11 +1111,11 @@ function syncToTab2(o){var idx=findRecByScr(o.id);
  }else{ if(idx>=0&&isStub(records[idx])){var _dr=records[idx];dropRec(idx);persistLocal();renderList();dropEmptyFolder(_dr);} }
 }
 function removeStubFromTab2(id){var idx=findRecByScr(id);if(idx>=0&&isStub(records[idx])){var _dr=records[idx];dropRec(idx);persistLocal();renderList();dropEmptyFolder(_dr);}}
-function renderScrList(){var ul=$("scrList");if(!ul)return;ul.innerHTML="";var c=$("scrCnt");if(c)c.textContent=SCREEN.length;SCREEN.forEach(function(o,i){var li=document.createElement("li");li.style.background=o.elig==1?"#e6f5ec":"#fdecec";if(i===scrEdit)li.style.boxShadow="inset 4px 0 0 #1F4E79";li.innerHTML='<span class="nm"></span><span class="edt" title="Sửa">✏️</span><span class="del" title="Xoá">✕</span>';li.querySelector(".nm").textContent=scrLabel(o,i);li.querySelector(".nm").onclick=function(){scrEdit=i;fillScreen(o);renderScrList();};li.querySelector(".edt").onclick=function(ev){ev.stopPropagation();scrEdit=i;fillScreen(o);setScrEditable(true);renderScrList();toast("Đã mở khoá ca "+pad3(o.stt)+" — có thể chỉnh sửa");};li.querySelector(".del").onclick=function(ev){ev.stopPropagation();if(confirm("Xoá ca sàng lọc này?")){var _id=o.id;SCREEN.splice(i,1);saveScreenStore();removeStubFromTab2(_id);if(scrEdit===i){newScreen();}else{renderScrList();}}};ul.appendChild(li);});}
+function renderScrList(){var ul=$("scrList");if(!ul)return;ul.innerHTML="";var c=$("scrCnt");if(c)c.textContent=SCREEN.length;SCREEN.forEach(function(o,i){var li=document.createElement("li");li.style.background=o.elig==1?"#e6f5ec":"#fdecec";if(i===scrEdit)li.style.boxShadow="inset 4px 0 0 #1F4E79";li.innerHTML='<span class="nm"></span><span class="edt" title="Sửa">✏️</span><span class="del" title="Xoá">✕</span>';li.querySelector(".nm").textContent=scrLabel(o,i);li.querySelector(".nm").onclick=function(){scrEdit=i;fillScreen(o);renderScrList();};li.querySelector(".edt").onclick=function(ev){ev.stopPropagation();scrEdit=i;fillScreen(o);setScrEditable(true);renderScrList();toast("Đã mở khoá ca "+pad3(o.stt)+" — có thể chỉnh sửa");};li.querySelector(".del").onclick=function(ev){ev.stopPropagation();if(confirm("Xoá ca sàng lọc này?")){var _id=o.id;SCREEN.splice(i,1);if(_id&&typeof SCR_DELQ!=="undefined"){SCR_DELQ[_id]=Date.now();}saveScreenStore();removeStubFromTab2(_id);if(scrEdit===i){newScreen();}else{renderScrList();}}};ul.appendChild(li);});}
 function fillScreen(o){$("scr_stt").value=pad3(o.stt);var _nn=$("scr_ngaynhap");if(_nn)_nn.value=o.ngaynhap||"";var t=$("scr_ten");if(t)t.value=o.ten||"";var h=$("scr_ns");if(h)h.value=o.ns||"";var hs=$("scr_sohs");if(hs)hs.value=o.sohs||"";$("scr_tuoi18").value=(o.tuoi18!==undefined)?o.tuoi18:(o.duoi18==="1"?"0":(o.duoi18==="0"?"1":""));$("scr_ards").value=o.ards||"";$("scr_pf").value=o.pf||"";$("scr_kdongy").value=o.kdongy||"";$("scr_tho72h").value=o.tho72h||"";$("scr_tv24h").value=o.tv24h||"";$("scr_dieutri").value=o.dieutri||"";setScrEditable(false);computeElig();}
 function newScreen(){scrEdit=null;clearScrFields();var se=$("scr_stt");if(se)se.value=pad3(nextScrStt());setScrEditable(true);computeElig();renderScrList();}
 function editScr(){if(scrEdit===null){toast("Đang thêm mới — cứ nhập rồi Lưu");return;}setScrEditable(true);toast("Đã mở khoá — có thể chỉnh sửa ca này");}
-function saveScreen(){if(!scrEditable){toast("Ca đang ở chế độ xem — bấm ✏️ Sửa trước khi lưu");return;}var st=scrState();if(!st.full){toast("Hãy chọn đủ 7 tiêu chuẩn trước khi lưu");return;}var o={ngaynhap:(($("scr_ngaynhap")&&$("scr_ngaynhap").value)||(scrEdit!==null&&SCREEN[scrEdit]&&SCREEN[scrEdit].ngaynhap)||(scrEdit===null?todayISO():"")),ten:($("scr_ten")?$("scr_ten").value:""),ns:($("scr_ns")?$("scr_ns").value:""),sohs:($("scr_sohs")?$("scr_sohs").value:""),tuoi18:$("scr_tuoi18").value,ards:$("scr_ards").value,pf:$("scr_pf").value,kdongy:$("scr_kdongy").value,tho72h:$("scr_tho72h").value,tv24h:$("scr_tv24h").value,dieutri:$("scr_dieutri").value,elig:st.elig?1:0};if(scrEdit!==null){o.stt=SCREEN[scrEdit].stt;o.id=SCREEN[scrEdit].id||genId();SCREEN[scrEdit]=o;}else{o.stt=nextScrStt();o.id=genId();SCREEN.push(o);scrEdit=SCREEN.length-1;}saveScreenStore();$("scr_stt").value=pad3(o.stt);setScrEditable(false);syncToTab2(o);renderScrList();toast("Đã lưu ca sàng lọc "+pad3(o.stt)+(o.elig?" (ĐỦ tiêu chuẩn)":" (loại)"));}
+function saveScreen(){if(!scrEditable){toast("Ca đang ở chế độ xem — bấm ✏️ Sửa trước khi lưu");return;}var st=scrState();if(!st.full){toast("Hãy chọn đủ 7 tiêu chuẩn trước khi lưu");return;}var o={ngaynhap:(($("scr_ngaynhap")&&$("scr_ngaynhap").value)||(scrEdit!==null&&SCREEN[scrEdit]&&SCREEN[scrEdit].ngaynhap)||(scrEdit===null?todayISO():"")),ten:($("scr_ten")?$("scr_ten").value:""),ns:($("scr_ns")?$("scr_ns").value:""),sohs:($("scr_sohs")?$("scr_sohs").value:""),tuoi18:$("scr_tuoi18").value,ards:$("scr_ards").value,pf:$("scr_pf").value,kdongy:$("scr_kdongy").value,tho72h:$("scr_tho72h").value,tv24h:$("scr_tv24h").value,dieutri:$("scr_dieutri").value,elig:st.elig?1:0,_mt:Date.now()};if(scrEdit!==null){o.stt=SCREEN[scrEdit].stt;o.id=SCREEN[scrEdit].id||genId();SCREEN[scrEdit]=o;}else{o.stt=nextScrStt();o.id=genId();SCREEN.push(o);scrEdit=SCREEN.length-1;}saveScreenStore();$("scr_stt").value=pad3(o.stt);setScrEditable(false);syncToTab2(o);renderScrList();toast("Đã lưu ca sàng lọc "+pad3(o.stt)+(o.elig?" (ĐỦ tiêu chuẩn)":" (loại)"));}
 function resetScrLog(){if(confirm("Xoá toàn bộ danh sách ca sàng lọc?")){SCREEN=[];scrEdit=null;saveScreenStore();newScreen();showStats();}}
 /* ===== Tab 3: thang điểm tương tác ===== */
 var scoreSel=null, scoreTP='D0', scoreEdit=false;
@@ -1373,6 +1375,71 @@ var FB={on:false,db:null,auth:null,user:null,ready:false,applying:false,inflight
 var FB_SENT,FB_DELQ;
 try{FB_SENT=JSON.parse(localStorage.getItem("ards_fb_sent"))||{};}catch(e){FB_SENT={};}
 try{FB_DELQ=JSON.parse(localStorage.getItem("ards_fb_delq"))||{};}catch(e){FB_DELQ={};}
+
+/* ---- File PDF gốc lưu online trong Firestore: ards_files/{fid} (thông tin) + ards_files/{fid}/c/{000..} (từng mảnh ≤700 KB) ---- */
+var FB_FCOL="ards_files",FILES={},FCHUNK=700000,FMAX=20*1024*1024;
+function cloudFilesOn(){return typeof FB!=="undefined"&&FB.on&&FB.user&&FB.db&&!FB.ferr;}
+function pidOf(r,make){if(!r)return null;if(!r._pid&&make){r._pid="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);r._mt=Date.now();persistLocal();}return r._pid||null;}
+function cloudList(r){var pid=r&&r._pid;if(!pid)return [];return Object.keys(FILES).map(function(k){return FILES[k];}).filter(function(m){return m.pid===pid&&!m.del;});}
+function fbListenFiles(){if(FB.unsubF){try{FB.unsubF();}catch(e){}}FB.ferr="";
+  FB.unsubF=FB.db.collection(FB_FCOL).onSnapshot(function(qs){qs.docChanges().forEach(function(ch){var d=ch.doc.data()||{};if(ch.type==="removed"){delete FILES[ch.doc.id];return;}d.id=ch.doc.id;FILES[ch.doc.id]=d;});try{renderTPFiles();}catch(e){}},
+    function(e){FB.ferr=(e&&e.code==="permission-denied")?"File PDF chưa được cấp quyền lưu online (cập nhật Rules)":fbErrText(e);try{renderTPFiles();}catch(x){}fbBadge();});}
+async function cloudSaveFiles(R,names){var rec=records[editIdx];if(!rec)return "chưa lưu file (chưa mở bệnh nhân)";var pid=pidOf(rec,true);var have=cloudList(rec);var saved=0,skip=0,big=0,err="";
+  for(var x=0;x<R.files.length;x++){var f=R.files[x].file,nm=names[x];if(f.size>FMAX){big++;continue;}
+    var dot=nm.lastIndexOf("."),stem=dot>0?nm.slice(0,dot):nm,ext=dot>0?nm.slice(dot):"",k=1,dup=false;
+    while(true){var tryN=k===1?nm:(stem+" ("+k+")"+ext);var ex=have.find(function(m){return m.name===tryN;});if(!ex){nm=tryN;break;}if(ex.size===f.size){nm=tryN;dup=true;break;}k++;}
+    names[x]=nm;if(dup){skip++;continue;}
+    try{var buf=new Uint8Array(await f.arrayBuffer());var n=Math.max(1,Math.ceil(buf.length/FCHUNK));var ref=FB.db.collection(FB_FCOL).doc();var ps=[];
+      for(var i=0;i<n;i++){ps.push(ref.collection("c").doc(String(i).padStart(3,"0")).set({b:firebase.firestore.Blob.fromUint8Array(buf.subarray(i*FCHUNK,(i+1)*FCHUNK))}));}
+      var meta={pid:pid,name:nm,tp:R.tp,size:f.size,mime:f.type||"application/pdf",n:n,mt:Date.now(),del:false,by:FB.user.email||"",stt:sttKey(rec)||"",at:firebase.firestore.FieldValue.serverTimestamp()};
+      ps.push(ref.set(meta));FILES[ref.id]=Object.assign({id:ref.id},meta);have.push(FILES[ref.id]);
+      FB.inflight++;fbBadge();Promise.all(ps).catch(function(e){FB.ferr="Lỗi lưu file: "+((e&&e.code)||"");}).finally(function(){FB.inflight--;fbBadge();});saved++;}
+    catch(e){err=" · lỗi: "+e.message;}}
+  return (saved?("đã lưu "+saved+" file lên máy chủ"):"không có file mới")+(skip?(" ("+skip+" file đã có, bỏ qua)"):"")+(big?(" · "+big+" file > 20 MB không lưu"):"")+(navigator.onLine?"":" · đang mất mạng, file sẽ gửi khi có mạng")+err;}
+async function cloudOpen(n){var m=cloudList(records[editIdx]).find(function(x){return x.name===n;});if(!m){toast("Không thấy file "+n+" trên máy chủ");return;}
+  var w=window.open("","_blank");try{toast("Đang tải "+n+"…");var qs=await FB.db.collection(FB_FCOL).doc(m.id).collection("c").get();var parts=qs.docs.slice().sort(function(a,b){return a.id<b.id?-1:1;}).map(function(d){return d.data().b.toUint8Array();});
+    if(parts.length<m.n){if(w)w.close();toast("File chưa tải lên xong ("+parts.length+"/"+m.n+" phần) — thử lại sau");return;}
+    var u=URL.createObjectURL(new Blob(parts,{type:m.mime||"application/pdf"}));if(w)w.location.href=u;else window.open(u,"_blank");setTimeout(function(){URL.revokeObjectURL(u);},120000);}
+  catch(e){if(w)w.close();toast("Không mở được "+n+": "+((e&&e.code)||e.message));}}
+async function cloudDel(n){var m=cloudList(records[editIdx]).find(function(x){return x.name===n;});if(!m)return "";try{var ref=FB.db.collection(FB_FCOL).doc(m.id);ref.set({del:true,mt:Date.now(),by:FB.user.email||""},{merge:true});FILES[m.id].del=true;
+  var qs=await ref.collection("c").get();qs.docs.forEach(function(d){d.ref.delete();});return "";}catch(e){return " · không xoá được file trên máy chủ: "+((e&&e.code)||e.message);}}
+/* ---- Tab 1 (ca sàng lọc) lưu online: collection ards_screen, doc id = mã ca ---- */
+var FB_SCOL="ards_screen",SCR_SENT,SCR_DELQ;
+try{SCR_SENT=JSON.parse(localStorage.getItem("ards_fb_scr_sent"))||{};}catch(e){SCR_SENT={};}
+try{SCR_DELQ=JSON.parse(localStorage.getItem("ards_fb_scr_delq"))||{};}catch(e){SCR_DELQ={};}
+function scrSaveState(){try{localStorage.setItem("ards_fb_scr_sent",JSON.stringify(SCR_SENT));localStorage.setItem("ards_fb_scr_delq",JSON.stringify(SCR_DELQ));}catch(e){}}
+function scrSent(k){var v=SCR_SENT[k];if(v===undefined||v===null)return null;return {del:String(v).charAt(0)==="d",mt:Number(String(v).replace(/^d/,""))||0};}
+function scrDirty(){if(!FB.scrReady)return false;for(var i=0;i<SCREEN.length;i++){var o=SCREEN[i];if(!o.id)continue;var s=scrSent(o.id);if(!s||s.del||(Number(o._mt)||1)>s.mt)return true;}return Object.keys(SCR_DELQ).length>0;}
+function fbPushScr(){if(!FB.user||!FB.scrReady||!FB.db)return;var ops=[],ids={},em=FB.user.email||"";
+  SCREEN.forEach(function(o){if(!o.id)return;ids[o.id]=1;var mt=Number(o._mt)||1,s=scrSent(o.id);if(SCR_DELQ[o.id]!==undefined)delete SCR_DELQ[o.id];
+    if(!s||mt>s.mt)ops.push({k:o.id,mt:mt,d:{rec:JSON.stringify(o),mt:mt,del:false,by:em,at:firebase.firestore.FieldValue.serverTimestamp()}});});
+  Object.keys(SCR_DELQ).forEach(function(k){if(ids[k]){delete SCR_DELQ[k];return;}var mt=SCR_DELQ[k],s=scrSent(k);if(s&&s.del&&s.mt>=mt){delete SCR_DELQ[k];return;}
+    ops.push({k:k,mt:mt,del:1,d:{rec:"",mt:mt,del:true,by:em,at:firebase.firestore.FieldValue.serverTimestamp()}});});
+  scrSaveState();if(!ops.length){fbBadge();return;}
+  for(var i=0;i<ops.length;i+=400){(function(part){var bt=FB.db.batch();part.forEach(function(o){bt.set(FB.db.collection(FB_SCOL).doc(o.k),o.d);});FB.inflight++;fbBadge();
+    bt.commit().then(function(){part.forEach(function(o){var s=scrSent(o.k);if(!s||o.mt>=s.mt)SCR_SENT[o.k]=(o.del?"d":"")+o.mt;if(o.del&&SCR_DELQ[o.k]===o.mt)delete SCR_DELQ[o.k];});scrSaveState();FB.serr="";})
+      .catch(function(e){FB.serr=e&&e.code==="permission-denied"?"Tab 1 chưa được cấp quyền lưu online (cập nhật Rules)":"Lỗi gửi tab 1: "+((e&&e.code)||"");})
+      .finally(function(){FB.inflight--;fbBadge();});})(ops.slice(i,i+400));}}
+function fbListenScr(){if(FB.unsubScr){try{FB.unsubScr();}catch(e){}}FB.scrReady=false;FB.serr="";
+  FB.unsubScr=FB.db.collection(FB_SCOL).onSnapshot(function(qs){var changed=false,curId=(scrEdit!==null&&SCREEN[scrEdit])?SCREEN[scrEdit].id:null,curHit=false,curDel=false;
+    qs.docChanges().forEach(function(ch){if(ch.type==="removed")return;var doc=ch.doc;if(doc.metadata.hasPendingWrites)return;var d=doc.data()||{},k=doc.id,mt=Number(d.mt)||0;
+      var s=scrSent(k);if(!s||mt>=s.mt)SCR_SENT[k]=(d.del?"d":"")+mt;
+      var i=SCREEN.findIndex(function(o){return o.id===k;}),loc=i>=0?SCREEN[i]:null,lmt=loc?(Number(loc._mt)||1):-1;
+      if(d.del){if(loc&&lmt<=mt){SCREEN.splice(i,1);if(k===curId)curDel=true;delete SCR_DELQ[k];changed=true;}return;}
+      var o;try{o=JSON.parse(d.rec||"{}");}catch(e){return;}o._mt=mt;o.id=k;
+      if(SCR_DELQ[k]!==undefined&&SCR_DELQ[k]>=mt&&!loc)return;
+      if(!loc){SCREEN.push(o);changed=true;}else if(mt>lmt){SCREEN[i]=o;changed=true;if(k===curId)curHit=true;}});
+    scrSaveState();
+    if(changed){FB.applyingScr=true;saveScreenStore();FB.applyingScr=false;
+      SCREEN.sort(function(a,b){var x=parseInt(a.stt,10)||0,y=parseInt(b.stt,10)||0;return x-y;});
+      scrEdit=curId?SCREEN.findIndex(function(o){return o.id===curId;}):null;if(scrEdit<0)scrEdit=null;
+      if(curDel){newScreen();toast("Ca sàng lọc đang mở đã bị xoá ở máy khác");}
+      else if(curHit&&!scrEditable){fillScreen(SCREEN[scrEdit]);}
+      else if(scrEdit===null&&scrEditable){var se=$("scr_stt");if(se)se.value=pad3(nextScrStt());}
+      renderScrList();}
+    if(!FB.scrReady){FB.scrReady=true;fbPushScr();}
+    fbBadge();
+  },function(e){FB.serr=(e&&e.code==="permission-denied")?"Tab 1 chưa được cấp quyền lưu online (cập nhật Rules)":fbErrText(e);fbBadge();});}
 function fbSaveState(){try{localStorage.setItem("ards_fb_sent",JSON.stringify(FB_SENT));localStorage.setItem("ards_fb_delq",JSON.stringify(FB_DELQ));}catch(e){}}
 function fbSentMt(k){var s=FB_SENT[k];if(s===undefined||s===null)return null;return {del:String(s).charAt(0)==="d",mt:Number(String(s).replace(/^d/,""))||0};}
 /* Mọi lần xoá / đổi STT (TOMB.add) đều được ghi lại để gửi dấu xoá lên máy chủ */
@@ -1407,18 +1474,18 @@ function fbForgot(){var em=($("fbem").value||"").trim(),er=$("fberr");if(!em){er
   FB.auth.sendPasswordResetEmail(em).then(function(){er.style.color="#166534";er.textContent="Đã gửi email đặt lại mật khẩu (nếu email có tài khoản)";}).catch(function(e){er.style.color="";er.textContent=fbErrText(e);});}
 async function fbLogout(){
   if(FB.inflight>0||fbDirty()){if(!navigator.onLine){alert("Còn dữ liệu chưa gửi lên máy chủ và máy đang mất mạng.\nKết nối mạng rồi hãy đăng xuất.");return;}
-    toast("Đang gửi nốt dữ liệu…");fbPush();try{await Promise.race([FB.db.waitForPendingWrites(),new Promise(function(r){setTimeout(r,15000);})]);}catch(e){}
+    toast("Đang gửi nốt dữ liệu…");fbPush();fbPushScr();try{await Promise.race([FB.db.waitForPendingWrites(),new Promise(function(r){setTimeout(r,15000);})]);}catch(e){}
     if(fbDirty()){alert("Chưa gửi xong dữ liệu lên máy chủ. Thử lại sau ít phút.");return;}}
   if(!confirm("Đăng xuất?\nDữ liệu đã lưu trên máy chủ. Bản sao trong máy này sẽ được xoá để bảo mật."))return;
-  try{if(FB.unsub)FB.unsub();}catch(e){}
-  ["ards_data_v1","ards_tomb_v1","ards_fb_sent","ards_fb_delq","ards_lastchange","ards_lastexport"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+  try{if(FB.unsub)FB.unsub();if(FB.unsubScr)FB.unsubScr();if(FB.unsubF)FB.unsubF();}catch(e){}
+  ["ards_data_v1","ards_tomb_v1","ards_fb_sent","ards_fb_delq","ards_lastchange","ards_lastexport","ards_screen_v2","ards_fb_scr_sent","ards_fb_scr_delq"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
   try{await FB.auth.signOut();}catch(e){}
   try{await FB.db.terminate();await FB.db.clearPersistence();}catch(e){}
   location.reload();}
-function fbDirty(){if(!FB.ready)return false;for(var i=0;i<records.length;i++){var r=records[i],k=sttKey(r);if(!k)continue;var s=fbSentMt(k);if(!s||s.del||(Number(r._mt)||0)>s.mt)return true;}return Object.keys(FB_DELQ).length>0;}
+function fbDirty(){if(!FB.ready)return false;for(var i=0;i<records.length;i++){var r=records[i],k=sttKey(r);if(!k)continue;var s=fbSentMt(k);if(!s||s.del||(Number(r._mt)||0)>s.mt)return true;}return Object.keys(FB_DELQ).length>0||(typeof scrDirty==="function"&&scrDirty());}
 function fbBadge(){var b=$("savestat");if(!b||!FB.on)return;var u=FB.user,txt,col="",tip;
   if(!u){txt="☁️ Chưa đăng nhập";col="#b45309";}
-  else if(FB.err){txt="⚠ "+FB.err;col="#b91c1c";}
+  else if(FB.err||FB.serr||FB.ferr){txt="⚠ "+(FB.err||FB.serr||FB.ferr);col="#b91c1c";}
   else if(!FB.ready){txt="☁️ Đang tải dữ liệu…";}
   else if(FB.inflight>0||fbDirty()){txt=navigator.onLine?"⏳ Đang gửi lên máy chủ…":"📴 Mất mạng · lưu tạm trong máy, có mạng sẽ tự gửi";col="#b45309";}
   else{txt="☁️ Đã lưu online";col="#166534";}
@@ -1445,7 +1512,7 @@ function fbListen(){if(FB.unsub){try{FB.unsub();}catch(e){}}FB.ready=false;FB.er
       var r;try{r=JSON.parse(d.rec||"{}");}catch(e){return;}r._mt=mt;
       if(FB_DELQ[k]!==undefined&&FB_DELQ[k]>=mt&&!loc)return;
       if(!loc){records.push(r);changed=true;}
-      else if(mt>lmt){if(loc._scr&&!r._scr)r._scr=loc._scr;records[i]=r;changed=true;if(k===curK)curHit=true;}});
+      else if(mt>lmt){if(loc._scr&&!r._scr)r._scr=loc._scr;if(loc._pid&&!r._pid)r._pid=loc._pid;records[i]=r;changed=true;if(k===curK)curHit=true;}});
     fbSaveState();
     if(changed){FB.applying=true;persistLocal();FB.applying=false;renderList();
       if(curDel)toast("Bệnh nhân đang mở đã bị xoá ở máy khác");else if(curHit)toast("Bệnh nhân đang mở vừa được sửa ở máy khác — bấm lại tên bệnh nhân để xem bản mới");}
@@ -1457,7 +1524,7 @@ function fbInit(){if(!FB_CONFIG||typeof firebase==="undefined"||!firebase.initia
   try{FB.db.enablePersistence({synchronizeTabs:true}).catch(function(){});}catch(e){}
   FB.on=true;fbUI();fbShowLogin(true);fbBadge();
   window.addEventListener("online",fbBadge);window.addEventListener("offline",fbBadge);
-  FB.auth.onAuthStateChanged(function(u){FB.user=u||null;if(u){fbShowLogin(false);var er=$("fberr");if(er)er.textContent="";fbListen();}else{if(FB.unsub){try{FB.unsub();}catch(e){}FB.unsub=null;}FB.ready=false;fbShowLogin(true);}fbBadge();});
+  FB.auth.onAuthStateChanged(function(u){FB.user=u||null;if(u){fbShowLogin(false);var er=$("fberr");if(er)er.textContent="";fbListen();fbListenScr();fbListenFiles();}else{if(FB.unsubF){try{FB.unsubF();}catch(e){}FB.unsubF=null;}FILES={};if(FB.unsub){try{FB.unsub();}catch(e){}FB.unsub=null;}if(FB.unsubScr){try{FB.unsubScr();}catch(e){}FB.unsubScr=null;}FB.scrReady=false;FB.ready=false;fbShowLogin(true);}fbBadge();});
   return true;}
 var _xsFb=xlStat;xlStat=function(){if(FB.on){fbBadge();return;}return _xsFb.apply(this,arguments);};
 
