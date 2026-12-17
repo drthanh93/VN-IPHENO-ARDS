@@ -613,11 +613,23 @@ function _phenoFrom(id,p){var e=$(id);if(!e)return;var v=parseFloat(String(p==nu
  if(isNaN(v)){e.classList.remove("ro");e.tabIndex=0;markField(e);return;}
  e.value=(v>=50)?"1":"0";e.classList.add("ro");e.tabIndex=-1;markField(e);}
 var DER_SRC=new Set(["cannang","ngaykhoiphat","ngay_d0","ngayvaokhoa","ngayrutnkq","ngaydatlainkq","ngaytuvong","ngaytheodoicuoi"].concat(["spo2","fio2","pao2","ppla","peep","vt","rr","aiprob","hatb","vaso","sofa_tim","nora","adre","dopa","dobu","vasop","milri"].reduce(function(a,b){return a.concat(DER_TP.map(function(t){return b+"_"+t;}));},[]).concat(["il8","proteinc","hco3"].reduce(function(a,b){return a.concat(["d0","d3","d7"].map(function(t){return b+"_"+t;}));},[]))));
+
+/* Tổng SOFA & APACHE II ở tab 2 tự cập nhật theo số liệu đang nhập (cùng cách tính với tab 3, kể cả mục sếp chọn tay ở tab 3) */
+var SC_SOFA_IN=["pao2","fio2","plt","biltp","cre","nuoctieu24h","hatb","vaso","sofa_tim","nora","adre","dopa","dobu"];
+var SC_AP_IN=["nhietdo","hatb","mach","rr","pao2","fio2","ph","na","k","cre","hct","wbc"];
+var SC_SRC=new Set(["gcs","tuoi","stt","hoten"].concat(SC_SOFA_IN.concat(SC_AP_IN).reduce(function(a,b){return a.concat(DER_TP.map(function(t){return b+"_"+t;}));},[])));
+function calcScoresForm(){if(typeof sofaModel!=="function"||typeof apacheModel!=="function")return;var r={};ORDER.forEach(function(c){var e=$(c);r[c]=e?e.value:"";});var keep=scoreTP;
+ try{DER_TP.forEach(function(t){function has(list){return list.some(function(b){return String(r[b+"_"+t]==null?"":r[b+"_"+t]).trim()!=="";})||(t==="d0"&&String(r.gcs||"").trim()!=="");}
+  scoreTP=t.toUpperCase();
+  if(has(SC_SOFA_IN)){var e=$("sofa_"+t);if(e){var v=String(sofaModel(r).total);if(e.value!==v){e.value=v;delete curSrc["sofa_"+t];markField(e);}}}
+  if(has(SC_AP_IN)){var e2=$("apacheii_"+t);if(e2){var v2=String(apacheModel(r).total);if(e2.value!==v2){e2.value=v2;delete curSrc["apacheii_"+t];markField(e2);}}}});}
+ finally{scoreTP=keep;}}
+["input","change"].forEach(function(ev){document.addEventListener(ev,function(e){var id=e.target&&e.target.id;if(id&&(SC_SRC.has(id)||DER_SRC.has(id)))setTimeout(calcScoresForm,0);});});
 ["input","change"].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target&&DER_SRC.has(e.target.id)){calcDerived();if(ev==="change"&&/^aiprob_/.test(e.target.id)&&e.target.classList.contains("warnv"))toast("⚠ Xác suất AI nhập theo % (0–100): AIClarity cho 0,73 thì nhập 73");}});});
 DER_RO.forEach(function(id){var e=$(id);if(!e)return;e.classList.add("ro");if(e.tagName==="INPUT")e.readOnly=true;else e.tabIndex=-1;e.title=(e.title?e.title+" — ":"")+"Tự động tính";});
 function calcBMI(){const c=parseFloat($("cannang").value),h=parseFloat($("chieucao").value);$("bmi").value=(c>0&&h>0)?(c/(h*h)).toFixed(1):"";}
 ["cannang","chieucao"].forEach(id=>$(id)&&$(id).addEventListener("input",calcBMI));
-function collect(){calcDerived();const o={};ORDER.forEach(c=>{const e=$(c);o[c]=e?e.value:"";});calcBMI();o["bmi"]=$("bmi").value;var sr={};Object.keys(curSrc).forEach(function(k){if(curSrc[k]&&String(o[k]==null?"":o[k]).trim()!=="")sr[k]=curSrc[k];});o._src=sr;return o;}
+function collect(){calcDerived();calcScoresForm();const o={};ORDER.forEach(c=>{const e=$(c);o[c]=e?e.value:"";});calcBMI();o["bmi"]=$("bmi").value;var sr={};Object.keys(curSrc).forEach(function(k){if(curSrc[k]&&String(o[k]==null?"":o[k]).trim()!=="")sr[k]=curSrc[k];});o._src=sr;return o;}
 var form2Editable=true;
 function setForm2Editable(on){form2Editable=on;ORDER.forEach(function(c){if(c==="bmi")return;var e=$(c);if(e)e.disabled=!on;});if(on){applyTLock();}markAll();}
 function fillForm(o){clearAutofill();curSrc=Object.assign({},(o&&o._src)||{});ORDER.forEach(c=>{const e=$(c);if(e)e.value=(o[c]!==undefined&&o[c]!==null)?(TIMEF.has(c)?toHM(o[c]):o[c]):"";});applyDefaults();calcBMI();calcDerived();markAll();applyTLock();}
