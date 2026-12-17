@@ -585,7 +585,7 @@ function calcCCI(){var e=$("cci");if(!e)return;var a=_num("tuoi");if(!(a>0)){e.v
 var DEF_CM="0";
 var DEF_IDS_CM=["tha","dtd","copd","suytim"].concat(["cci_nmct", "cci_mmnb", "cci_mmn", "cci_sstt", "cci_mlk", "cci_loet", "cci_gannhe", "cci_liet", "cci_than", "cci_dtdbc", "cci_u", "cci_bcc", "cci_lympho", "cci_gannang", "cci_dican", "cci_aids"]);
 var DEF_IDS_YT=["ytnc_viemphoi","ytnc_socnk","ytnc_hitsac","ytnc_dact","ytnc_viemtuy","ytnc_bong","ytnc_hauphau","ytnc_truyenmau"];
-function applyDefaults(){DEF_IDS_CM.forEach(function(k){var e=$(k);if(e&&e.value==="")e.value=DEF_CM;});DEF_IDS_YT.forEach(function(k){var e=$(k);if(e&&e.value==="")e.value="0";});var bk=$("benhnenkhac");if(bk&&bk.value.trim()==="")bk.value="Không";calcCCI();}
+function applyDefaults(){DEF_IDS_CM.forEach(function(k){var e=$(k);if(e&&e.value==="")e.value=DEF_CM;});DEF_IDS_YT.forEach(function(k){var e=$(k);if(e&&e.value==="")e.value="0";});["benhnenkhac","ytnc_khac"].forEach(function(k){var bk=$(k);if(bk&&bk.value.trim()==="")bk.value="Không";});calcCCI();}
 function calcDerived(){calcCCI();_set("tg_khoiphat",_dd(_v("ngaykhoiphat"),_v("ngay_d0")));
  ["ngayrutnkq","ngaydatlainkq","ngaytuvong","ngaytheodoicuoi"].forEach(function(c){_set(c+"_n",_dd(_v("ngay_d0"),_v(c)));});
  DER_TP.forEach(function(t){var s=_num("spo2_"+t),f=_fio2(t);_set("sf_"+t,(s>0&&s<=97&&f>0)?String(Math.round(s/f)):"");
@@ -848,7 +848,7 @@ function _shown(id,v){var e=$(id);if(e&&e.tagName==="SELECT"){var o=Array.from(e
 function pickTP(tp){if(editIdx===null||!records[editIdx]){if(!_formHasData()){toast("Hãy mở bệnh nhân ở danh sách bên trái bằng ✏️, hoặc nhập Họ tên bệnh nhân mới trước khi thêm file");return;}if(!form2Editable)setForm2Editable(true);_tpPick=tp;var f0=$("tpfile");f0.value="";f0.click();return;}
  if(!form2Editable){setForm2Editable(true);$("who").textContent="Đang sửa: "+label(records[editIdx],editIdx);}
  _tpPick=tp;var f=$("tpfile");f.value="";f.click();}
-function _formHasData(){return ORDER.some(function(c){if(c==="bmi"||c==="cci"||c==="stt")return false;if(typeof DEF_IDS_CM!=="undefined"&&(DEF_IDS_CM.indexOf(c)>=0||DEF_IDS_YT.indexOf(c)>=0||c==="benhnenkhac"))return false;var e=$(c);return e&&!e.readOnly&&String(e.value).trim()!=="";});}
+function _formHasData(){return ORDER.some(function(c){if(c==="bmi"||c==="cci"||c==="stt")return false;if(typeof DEF_IDS_CM!=="undefined"&&(DEF_IDS_CM.indexOf(c)>=0||DEF_IDS_YT.indexOf(c)>=0||c==="benhnenkhac"||c==="ytnc_khac"))return false;var e=$(c);return e&&!e.readOnly&&String(e.value).trim()!=="";});}
 async function onTPFiles(fl){var files=Array.from(fl||[]);if(!files.length||!_tpPick)return;
  if(editIdx===null||!records[editIdx]){await saveRec();if(editIdx===null||!records[editIdx]){toast("Chưa lưu được bệnh nhân mới nên chưa thêm file được");return;}}var tp=_tpPick;if(tp==="hc")return onHCFiles(files);var n=parseInt(tp.slice(1),10);
  toast("Đang đọc "+files.length+" file…");var ok=await loadPdfJs();
@@ -1062,7 +1062,7 @@ function openFig(){var b=$("figbox"),i=$("figimg"),src=document.querySelector(".
 function genId(){return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function ageFromYear(ns){var y=parseInt(ns,10);var cy=new Date().getFullYear();return (y>1900&&y<=cy)?String(cy-y):"";}
 function findRecByScr(id){if(!id)return -1;for(var i=0;i<records.length;i++){if(records[i]._scr===id)return i;}return -1;}
-var _STUB_IGN={stt:1,hoten:1,sohs:1,tuoi:1,bmi:1,cci:1,benhnenkhac:1};DEF_IDS_CM.concat(DEF_IDS_YT).forEach(function(k){_STUB_IGN[k]=1;});
+var _STUB_IGN={stt:1,hoten:1,sohs:1,tuoi:1,bmi:1,cci:1,benhnenkhac:1,ytnc_khac:1};DEF_IDS_CM.concat(DEF_IDS_YT).forEach(function(k){_STUB_IGN[k]=1;});
 function isStub(r){return !ORDER.some(function(c){return !_STUB_IGN[c]&&r[c]!==undefined&&r[c]!=="";});}
 function blankRec(){var o={};ORDER.forEach(function(c){o[c]="";});return o;}
 function applyIdent(r,o){if(o.ten)r.hoten=o.ten;if(o.sohs)r.sohs=o.sohs;var ag=ageFromYear(o.ns);if(ag)r.tuoi=ag;}
