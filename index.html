@@ -586,7 +586,7 @@ function calcBMI(){const c=parseFloat($("cannang").value),h=parseFloat($("chieuc
 function collect(){calcDerived();const o={};ORDER.forEach(c=>{const e=$(c);o[c]=e?e.value:"";});calcBMI();o["bmi"]=$("bmi").value;var sr={};Object.keys(curSrc).forEach(function(k){if(curSrc[k]&&String(o[k]==null?"":o[k]).trim()!=="")sr[k]=curSrc[k];});o._src=sr;return o;}
 var form2Editable=true;
 function setForm2Editable(on){form2Editable=on;ORDER.forEach(function(c){if(c==="bmi")return;var e=$(c);if(e)e.disabled=!on;});if(on){applyTLock();}markAll();}
-function fillForm(o){clearAutofill();curSrc=Object.assign({},(o&&o._src)||{});ORDER.forEach(c=>{const e=$(c);if(e)e.value=(o[c]!==undefined&&o[c]!==null)?(TIMEF.has(c)?toHM(o[c]):o[c]):"";});calcBMI();calcDerived();markAll();applyTLock();}
+function fillForm(o){clearAutofill();curSrc=Object.assign({},(o&&o._src)||{});ORDER.forEach(c=>{const e=$(c);if(e)e.value=(o[c]!==undefined&&o[c]!==null)?(TIMEF.has(c)?toHM(o[c]):o[c]):"";});applyDefaults();calcBMI();calcDerived();markAll();applyTLock();}
 function clearAll(){clearAutofill();ORDER.forEach(c=>{const e=$(c);if(e&&!e.readOnly)e.value="";});$("bmi").value="";applyDefaults();calcDerived();markAll();}
 function label(o,i){var st=(o.stt!==undefined&&o.stt!=="")?String(o.stt).padStart(3,"0"):null;var nm=o.hoten||"";return st?(st+(nm?" · "+nm:"")):(nm||("Bản ghi #"+(i+1)));}
 function nextStt(){var m=0;records.forEach(function(r){var v=parseInt(r.stt,10);if(!isNaN(v)&&v>m)m=v;});return m+1;}
