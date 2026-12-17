@@ -831,7 +831,7 @@ function showImport(){var R=_imp,h='<div class="impcard"><h3>📎 '+(R.tp==="hc"
  h+='<table class="imptbl"><tr><th>File</th><th>Loại phiếu</th><th>T/G lấy mẫu</th><th>Kết quả</th></tr>';
  R.files.forEach(function(i){h+='<tr><td>'+eh(i.file.name)+'</td><td>'+eh((i.kinds&&i.kinds.length>1)?i.kinds.map(function(x){return KIND_LB[x]||x;}).join(" + "):(KIND_LB[i.kind]||"—"))+'</td><td>'+eh(i.when||"—")+'</td><td>'+(i.note?eh(i.note):("đọc được "+i.n+" chỉ số"))+(i.raw.length?('<br><span class="impraw">Không điền: '+eh(i.raw.join("; "))+'</span>'):'')+'</td></tr>';});
  h+='</table>';
- if(R.warn.length)h+='<div class="impwarn">'+R.warn.map(eh).join("<br>")+'</div>';
+ if(R.warn.length)h+='<div class="impwarn">'+R.warn.map(eh).join("<br>")+(R.strong?'<br><b>Vì tên hoặc ngày lấy mẫu không khớp, các ô bên dưới đang được BỎ CHỌN để tránh điền nhầm bệnh nhân. Nếu đúng là phiếu của bệnh nhân này, bấm "☑ Chọn tất cả ô trống" rồi bấm Điền.</b>':'')+'</div>';
  var ids=Object.keys(R.cand).sort(function(a,b){return ORDER.indexOf(a)-ORDER.indexOf(b);});
  if(ids.length){h+='<table class="imptbl"><tr><th>✔</th><th>Chỉ số</th><th>Giá trị đọc được</th><th>Nguồn</th><th>Đang có</th></tr>';
   ids.forEach(function(id){var c=R.cand[id],cur=String(_v(id)).trim(),same=(cur!==""&&(cur===String(c.best.v)||Number(cur)===Number(c.best.v)||_fold(cur)===_fold(c.best.v)));
@@ -840,8 +840,9 @@ function showImport(){var R=_imp,h='<div class="impcard"><h3>📎 '+(R.tp==="hc"
   h+='</table>';}
  else h+='<p>Không có chỉ số nào để điền tự động.</p>';
  h+='<p class="impnote">'+(dirHandle?(R.tp==="hc"?'File sẽ được lưu vào folder của bệnh nhân, giữ nguyên tên file.':('File sẽ được lưu vào folder của bệnh nhân với tiền tố <b>'+R.tp.toUpperCase()+'_</b>.')):'Phần mềm chỉ đọc số liệu, không lưu file PDF gốc.')+' Sau khi điền, bệnh nhân được lưu tự động.</p>';
- h+='<div class="impbtns"><button class="ok" onclick="applyImport(true)">✔ Điền &amp; lưu file</button><button class="alt" onclick="applyImport(false)">Chỉ lưu file</button><button class="warn" onclick="closeImport()">Huỷ</button></div></div>';
+ h+='<div class="impbtns">'+(ids.length?'<button class="alt" onclick="impCheckAll()">☑ Chọn tất cả ô trống</button>':'')+'<button class="ok" onclick="applyImport(true)">✔ Điền vào phần mềm</button><button class="warn" onclick="closeImport()">Huỷ</button></div></div>';
  var b=$("impbox");b.innerHTML=h;b.style.display="flex";}
+function impCheckAll(){$("impbox").querySelectorAll('input[type=checkbox][data-id]').forEach(function(cb){if(cb.disabled)return;if(String(_v(cb.getAttribute('data-id'))).trim()==='')cb.checked=true;});}
 function closeImport(){var b=$("impbox");b.style.display="none";b.innerHTML="";_imp=null;}
 async function applyImport(fill){var R=_imp;if(!R)return;var nf=0;
  var sv=await saveTPFiles(R);
