@@ -543,7 +543,7 @@ function calcCCI(){var e=$("cci");if(!e)return;var a=_num("tuoi");if(!(a>0)){e.v
 var DEF_CM="0";
 var DEF_IDS_CM=["tha","dtd","copd","suytim"].concat(["cci_nmct", "cci_mmnb", "cci_mmn", "cci_sstt", "cci_mlk", "cci_loet", "cci_gannhe", "cci_liet", "cci_than", "cci_dtdbc", "cci_u", "cci_bcc", "cci_lympho", "cci_gannang", "cci_dican", "cci_aids"]);
 var DEF_IDS_YT=["ytnc_viemphoi","ytnc_socnk","ytnc_hitsac","ytnc_dact","ytnc_viemtuy","ytnc_bong","ytnc_hauphau","ytnc_truyenmau"];
-function applyDefaults(){DEF_IDS_CM.forEach(function(k){var e=$(k);if(e&&e.value==="")e.value=DEF_CM;});DEF_IDS_YT.forEach(function(k){var e=$(k);if(e&&e.value==="")e.value="0";});calcCCI();}
+function applyDefaults(){DEF_IDS_CM.forEach(function(k){var e=$(k);if(e&&e.value==="")e.value=DEF_CM;});DEF_IDS_YT.forEach(function(k){var e=$(k);if(e&&e.value==="")e.value="0";});var bk=$("benhnenkhac");if(bk&&bk.value.trim()==="")bk.value="Không";calcCCI();}
 function calcDerived(){calcCCI();_set("tg_khoiphat",_dd(_v("ngaykhoiphat"),_v("ngay_d0")));
  ["ngayrutnkq","ngaydatlainkq","ngaytuvong","ngaytheodoicuoi"].forEach(function(c){_set(c+"_n",_dd(_v("ngay_d0"),_v(c)));});
  DER_TP.forEach(function(t){var s=_num("spo2_"+t),f=_fio2(t);_set("sf_"+t,(s>0&&s<=97&&f>0)?String(Math.round(s/f)):"");
@@ -1006,7 +1006,7 @@ function openFig(){var b=$("figbox"),i=$("figimg"),src=document.querySelector(".
 function genId(){return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function ageFromYear(ns){var y=parseInt(ns,10);var cy=new Date().getFullYear();return (y>1900&&y<=cy)?String(cy-y):"";}
 function findRecByScr(id){if(!id)return -1;for(var i=0;i<records.length;i++){if(records[i]._scr===id)return i;}return -1;}
-var _STUB_IGN={stt:1,hoten:1,sohs:1,tuoi:1,bmi:1,cci:1};DEF_IDS_CM.concat(DEF_IDS_YT).forEach(function(k){_STUB_IGN[k]=1;});
+var _STUB_IGN={stt:1,hoten:1,sohs:1,tuoi:1,bmi:1,cci:1,benhnenkhac:1};DEF_IDS_CM.concat(DEF_IDS_YT).forEach(function(k){_STUB_IGN[k]=1;});
 function isStub(r){return !ORDER.some(function(c){return !_STUB_IGN[c]&&r[c]!==undefined&&r[c]!=="";});}
 function blankRec(){var o={};ORDER.forEach(function(c){o[c]="";});return o;}
 function applyIdent(r,o){if(o.ten)r.hoten=o.ten;if(o.sohs)r.sohs=o.sohs;var ag=ageFromYear(o.ns);if(ag)r.tuoi=ag;}
