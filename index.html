@@ -225,6 +225,26 @@ select.ro{pointer-events:none;background:#eef1f4;color:#333}
  #toast{bottom:12px;font-size:13px}
 }
 td.ucell{position:relative}td.ucell::after{content:attr(data-u);position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10.5px;color:#8a94a3;pointer-events:none}td.ucell input{padding-right:74px}td.ucell input::-webkit-inner-spin-button,td.ucell input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}td.ucell input{-moz-appearance:textfield}
+
+/* ===== Điện thoại (bổ sung 17/12): header 3 hàng, 4 tab vừa màn hình, sàng lọc dạng lưới ===== */
+@media (max-width:760px){
+ header{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px}
+ header h1{order:0}
+ #savestat{order:1;flex:1 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center}
+ #fbout{order:2}
+ #who{order:3;flex:1 1 100%!important;overflow:hidden;text-overflow:ellipsis;text-align:center}
+ header button.alt{order:4;flex:1 1 0!important;white-space:normal!important;font-size:11.5px!important;padding:6px 3px!important;line-height:1.25;min-width:0}
+ .tabbar{overflow:visible!important}
+ .tabbtn{flex:1 1 0!important;white-space:normal!important;font-size:12px!important;padding:7px 3px!important;text-align:center;line-height:1.2;min-width:0}
+ .daybar{top:var(--tabH,42px)}
+ .scr-top{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+ .scr-top>.fld{width:auto!important;flex:none!important;min-width:0}
+ .scr-top>.fld:nth-child(3){grid-column:1/-1}
+ .scr-top>.scr-save{grid-column:1/-1;padding:10px}
+ table.sctbl{font-size:12px}
+ table.sctbl tr>:first-child{position:sticky;left:0;background:#fff;z-index:2;box-shadow:1px 0 0 #dde3ea}
+ table.sctbl thead tr>:first-child,table.sctbl tr:first-child>th:first-child{background:#f1f5f9}
+}
 </style></head>
 <body>
 <header>
@@ -1158,7 +1178,7 @@ function sofaModel(r){
  var resp=sofaEff(r,'resp',iPF(scGet(r,'pf')));
  var coag=sofaEff(r,'coag',iPLT(scGet(r,'plt')));
  var liver=sofaEff(r,'liver',iBIL(scGet(r,'biltp')));
- var cardio=sofaEff(r,'cardio',sofaCVget(function(b){return scGet(r,b);},r['vaso_'+scoreTP.toLowerCase()]).v);
+ var cardio=sofaEff(r,'cardio',sofaCVget(function(b){return scGet(r,b);},r?r['vaso_'+scoreTP.toLowerCase()]:"").v);
  var cns=sofaEff(r,'cns',iGCSs(scGCS(r)));
  var cre=sofaEff(r,'renalCre',iCRE(scGet(r,'cre')));
  var ur0=scGet(r,'nuoctieu24h');var urI=ur0==null?-1:(ur0<200?4:(ur0<500?3:0));var ur=sofaEff(r,'renalUr',urI);
@@ -1277,7 +1297,7 @@ function buildCCI(r){var age=r?scN(r.tuoi):null;
  var c=cciRec(r);h+='</table></div>'+scTot('Tổng điểm CCI (tự tính)', c);return h+'<p class="sc-src">Bấm ✏️ rồi bấm vào dòng bệnh để chọn/bỏ (đồng bộ ngay với Tab 2). Điểm tuổi lấy theo ô Tuổi ở Tab 2. Cặp bệnh cùng nhóm chỉ lấy mục nặng hơn: ĐTĐ có tổn thương cơ quan thay ĐTĐ không biến chứng; bệnh gan TB–nặng thay bệnh gan nhẹ; khối u di căn thay khối u đặc.</p>';}
 
 document.addEventListener("keydown",function(e){if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&String(e.key).toLowerCase()==="s"){var p=$("tab2");if(p&&p.classList.contains("active")){e.preventDefault();saveRec();}}});
-function setHdrH(){var h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hdrH",h.offsetHeight+"px");}window.addEventListener("resize",setHdrH);
+function setHdrH(){var h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hdrH",h.offsetHeight+"px");var tb=document.querySelector(".tabbar");if(tb)document.documentElement.style.setProperty("--tabH",tb.offsetHeight+"px");}window.addEventListener("resize",setHdrH);
 /* ===================== Google Drive (điện thoại / máy không ghi file trực tiếp được) =====================
    Đọc/ghi thẳng data_records.xlsx và folder hồ sơ bệnh nhân trên Google Drive của người dùng.
    Mô phỏng File System Access API (getFile, createWritable, entries, getFileHandle, getDirectoryHandle, removeEntry, move)
