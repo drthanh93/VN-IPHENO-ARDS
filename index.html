@@ -323,7 +323,7 @@ select.ro{pointer-events:none;background:#eef1f4;color:#333}
 <div class="fld"><label for="cci_dican" title="CCI: Khối u di căn">Khối u di căn</label><select id="cci_dican" title="CCI: Khối u di căn"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div>
 <div class="fld"><label for="cci_aids" title="CCI: AIDS">AIDS</label><select id="cci_aids" title="CCI: AIDS"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div>
 <div class="fld"><label for="benhnenkhac" title="Bệnh nền khác (ghi rõ)">Bệnh nền khác</label><input id="benhnenkhac" type="text" title="Bệnh nền khác (ghi rõ)"></div>
-<div class="fld"><label for="cci" title="Charlson Comorbidity Index (Phụ lục 2) — tự tính: điểm tuổi + các bệnh đánh Có">Điểm CCI (điểm)</label><input id="cci" type="number" readonly class="ro" title="Tự động tính"></div>
+<div class="fld"><label for="cci" title="Charlson Comorbidity Index (Phụ lục 2) — tự tính: điểm tuổi + các bệnh đánh Có">Điểm CCI (điểm)</label><input id="cci" type="number" readonly class="ro" placeholder="Nhập tuổi để tính" title="Tự động tính: điểm tuổi + các bệnh đánh Có (cần có tuổi)"></div>
 </div>
 </section><section><h2 style="border-left:6px solid #5B9BD5"><span style="color:#5B9BD5">CHẨN ĐOÁN &amp; YTNC</span></h2>
 <div class="grid">
@@ -1364,7 +1364,7 @@ function fbInit(){if(!FB_CONFIG||typeof firebase==="undefined"||!firebase.initia
   return true;}
 var _xsFb=xlStat;xlStat=function(){if(FB.on){fbBadge();return;}return _xsFb.apply(this,arguments);};
 
-(async()=>{setHdrH();renderList();calcBMI();markAll();applyTLock();computeElig();newScreen();setConn(null,false);setDConn(false);
+(async()=>{setHdrH();renderList();try{if(editIdx===null)applyDefaults();}catch(e){}calcBMI();markAll();applyTLock();computeElig();newScreen();setConn(null,false);setDConn(false);
   fbInit();xlStat();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   {var _dc=$("dconn");if(_dc)_dc.style.display="none";}
   if(GD.on){gdBadge();gdBoot();return;}
