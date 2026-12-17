@@ -235,8 +235,6 @@ td.ucell{position:relative}td.ucell::after{content:attr(data-u);position:absolut
  <button class="alt" onclick="printCRF()">🖨 In phiếu (PDF)</button>
  <span id="savestat" class="badge" title="Dữ liệu lưu ngay trong trình duyệt của máy này. Bấm ⬇ Xuất Excel để có file data_records.xlsx.">💾 Lưu trong máy</span>
  <button class="alt" onclick="exportXLSX()">⬇ Xuất Excel</button>
- <button class="alt" onclick="document.getElementById('impx').click()" title="Nạp bệnh nhân từ một file data_records.xlsx (gộp với dữ liệu đang có, bản sửa sau thắng)">📤 Nhập Excel</button>
- <input type="file" id="impx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none" onchange="importXLSX(this.files[0]);this.value=''">
  <button class="alt" onclick="backup()">🗄 Sao lưu JSON</button>
  <button class="alt" onclick="document.getElementById('imp').click()">📥 Phục hồi JSON</button>
  <input type="file" id="imp" accept="application/json" style="display:none" onchange="restore(this.files[0])">
@@ -498,7 +496,7 @@ td.ucell{position:relative}td.ucell::after{content:attr(data-u);position:absolut
  <b>Hai file tách riêng:</b> <b>data.xlsx</b> là BẢN MẪU (dropdown, từ điển biến, phiếu CRF) — chỉ để tra cứu, app không đụng tới. <b>data_records.xlsx</b> là FILE DỮ LIỆU — nơi app tự đọc/ghi danh sách bệnh nhân (sheet <b>NHẬP LIỆU</b>, cột theo đúng mã biến).<br>
  <b>Đính kèm file:</b> ở bảng CHỈ SỐ THEO THỜI ĐIỂM, bấm <b>📎 File</b> dưới D0/D3/…/D28 để chọn PDF kết quả (KMĐM, sinh hoá, huyết học); app tự đọc, cho xem lại rồi mới điền vào cột thời điểm đó, và lưu file gốc lên máy chủ với tiền tố D0_, D3_… (ô lấy từ file tô xanh, ô nhập/sửa tay tô cam, ô chưa nhập tô đỏ). File đã thêm hiện ngay dưới nút 📎 của từng ngày (số trong ngoặc = số ô lấy từ file đó); bấm tên để mở, bấm ✕ để xoá file và các ô số liệu lấy từ file đó.<br>
  <b>Mục Hành chính &amp; Bệnh lý nền:</b> bấm <b>📎 File</b> đầu mục để thêm Tóm tắt khám bệnh / Giấy ra viện — app tự điền họ tên, giới, tuổi, số hồ sơ/bệnh án, ngày vào viện, cân nặng, chiều cao, thời gian nằm viện và bệnh nền ghi trong tiền sử (bệnh nền từ mã ICD chỉ đề xuất, không tick sẵn).<br>
- <b>Lưu dữ liệu:</b> bấm <b>💾</b> là bệnh nhân được lưu ngay trong trình duyệt của máy đang dùng, không cần kết nối file. Khi cần file Excel, bấm <b>⬇ Xuất Excel</b> và chọn chỗ lưu (file gồm sheet NHẬP LIỆU, NGUON_DU_LIEU, THOI_DIEM_SUA như trước). Muốn đưa dữ liệu từ máy khác hoặc từ data_records.xlsx cũ vào, bấm <b>📤 Nhập Excel</b> (gộp theo STT, bản sửa sau thắng). <b>Nên xuất Excel thường xuyên</b> để có bản dự phòng: xoá dữ liệu trình duyệt sẽ mất số liệu chưa xuất.
+ <b>Lưu dữ liệu:</b> bấm <b>💾</b> là bệnh nhân được lưu lên máy chủ (đăng nhập tài khoản), các máy khác thấy ngay; mất mạng thì lưu tạm trong máy và tự gửi khi có mạng. File PDF thêm bằng 📎 cũng lưu lên máy chủ. Khi cần phân tích, bấm <b>⬇ Xuất Excel</b> (sheet NHẬP LIỆU, NGUON_DU_LIEU, THOI_DIEM_SUA).
 </div>
 <input type="file" id="tpfile" multiple accept=".pdf,application/pdf,image/*" style="display:none" onchange="onTPFiles(this.files)">
 <div id="impbox"></div>
