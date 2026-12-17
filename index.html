@@ -1059,7 +1059,22 @@ function xlStat(){var b=$("savestat");if(!b)return;var ex=+localStorage.getItem(
  b.className="badge"+(stale?" off":"");b.style.background=stale?"#e67e22":"";b.style.color=stale?"#fff":"";
  b.title=stale?"Có thay đổi chưa xuất ra Excel quá 3 ngày. Bấm ⬇ Xuất Excel để có bản dự phòng.":"Dữ liệu lưu ngay trong trình duyệt của máy này. Bấm ⬇ Xuất Excel để có file data_records.xlsx.";}
 function backup(){const blob=new Blob([JSON.stringify({app:"ards",version:2,records:records,screen:SCREEN,score_ovr:OVR},null,1)],{type:"application/json"});dl(blob,"ards_backup_"+new Date().toISOString().slice(0,10)+".json");toast("Đã sao lưu JSON");}
-function restore(f){if(!f)return;const r=new FileReader();r.onload=async e=>{try{var d=JSON.parse(e.target.result);if(d&&!Array.isArray(d)&&Array.isArray(d.records)){if(Array.isArray(d.screen)){SCREEN=d.screen;saveScreenStore();renderScrList();}if(d.score_ovr&&typeof d.score_ovr==="object"){OVR=d.score_ovr;saveOVR();}d=d.records;}if(Array.isArray(d)){records=d.map(migrateRec);persistLocal();editIdx=null;clearAll();renderList();await trySaveFile(true,true);toast("Đã phục hồi "+d.length+" bệnh nhân");}else toast("File không hợp lệ");}catch(err){toast("Lỗi đọc JSON");}};r.readAsText(f);}
+/* Phục hồi JSON: GỘP với dữ liệu đang có (không xoá ca nào). Ca trong file mà máy/máy chủ không còn → thêm lại và gửi lên máy chủ; ca có ở cả hai → giữ bản sửa sau. */
+function restore(f){if(!f)return;const r=new FileReader();r.onload=async e=>{try{var d=JSON.parse(e.target.result),scr=null,ov=null;
+  if(d&&!Array.isArray(d)&&Array.isArray(d.records)){scr=Array.isArray(d.screen)?d.screen:null;ov=(d.score_ovr&&typeof d.score_ovr==="object")?d.score_ovr:null;d=d.records;}
+  if(!Array.isArray(d)){toast("File không hợp lệ");return;}
+  var now=Date.now(),add=0,upd=0,keep=0,sadd=0,supd=0,out=records.slice();
+  d.map(migrateRec).forEach(function(b){var k=sttKey(b);var i=k?out.findIndex(function(x){return sttKey(x)===k;}):-1;
+    if(i>=0&&!sameIdent(out[i],b)){var ik=identKey(b);i=ik?out.findIndex(function(x){return identKey(x)===ik;}):-1;if(i<0){b=Object.assign({},b);b.stt=String(Math.max(nextStt(),out.reduce(function(m,x){var v=parseInt(x.stt,10);return isNaN(v)?m:Math.max(m,v+1);},1)));}}
+    if(i>=0){var l=out[i];if((Number(b._mt)||0)>(Number(l._mt)||0)){if(l._pid&&!b._pid)b._pid=l._pid;if(l._scr&&!b._scr)b._scr=l._scr;out[i]=b;upd++;}else keep++;return;}
+    b=Object.assign({},b);b._mt=now;var nk=sttKey(b);if(nk){TOMB.delete(nk);}out.push(b);add++;});
+  var sOut=SCREEN.slice();if(scr)scr.forEach(function(o){if(!o)return;var i=o.id?sOut.findIndex(function(x){return x.id===o.id;}):-1;
+    if(i>=0){if((Number(o._mt)||0)>(Number(sOut[i]._mt)||0)){sOut[i]=o;supd++;}return;}o=Object.assign({},o);if(!o.id)o.id=genId();o._mt=now;if(typeof SCR_DELQ!=="undefined")delete SCR_DELQ[o.id];sOut.push(o);sadd++;});
+  if(!confirm("Phục hồi từ \""+f.name+"\" (gộp, không xoá ca nào):\n\n• Bệnh nhân thêm lại: "+add+"\n• Bệnh nhân cập nhật (bản trong file sửa sau): "+upd+"\n• Giữ bản đang có (mới hơn hoặc trùng): "+keep+(scr?("\n• Ca sàng lọc thêm lại: "+sadd+", cập nhật: "+supd):"")+"\n\nTiếp tục?"))return;
+  saveTomb();records=out;SCREEN=sOut;saveScreenStore();renderScrList();
+  if(ov){Object.keys(ov).forEach(function(k){if(!(k in OVR))OVR[k]=ov[k];});saveOVR();}
+  persistLocal();editIdx=null;clearAll();renderList();toast("Đã phục hồi: thêm "+add+", cập nhật "+upd+" bệnh nhân"+(scr?(" · "+sadd+" ca sàng lọc"):""));
+ }catch(err){toast("Lỗi đọc JSON: "+err.message);}};r.readAsText(f);}
 function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);}
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2600);}
 
