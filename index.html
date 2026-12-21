@@ -233,6 +233,7 @@ select.ro{pointer-events:none;background:#eef1f4;color:#333}
  table.long th.rowh{position:sticky;left:0;z-index:3;min-width:118px;max-width:150px;font-size:12.5px}
  .tw table.long{min-width:620px}
  table.merged thead th{position:static}
+ table.merged thead th.rowh{top:auto}
  table.merged{table-layout:auto}
  table.merged thead th.rowh{width:55%}
  body.dsel table.merged td,body.dsel table.merged thead th:not(.rowh){width:45%}
@@ -520,7 +521,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2026-12-21.5";
+var APP_VER="2026-12-21.7";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -611,7 +612,7 @@ document.addEventListener("change",function(e){if(e.target&&/^(lochapphu|peepcao
 document.addEventListener("input",e=>{if(e.target&&FIELDSET.has(e.target.id)){delete curSrc[e.target.id];markField(e.target);}});
 document.addEventListener("input",calcCCI);document.addEventListener("change",calcCCI);document.addEventListener("change",function(e){if(e.target&&/^(hotro|vaso)_d\d+$/.test(e.target.id))applyResp();});document.addEventListener("input",function(e){var t=e.target;if(t&&t.closest&&t.closest("td.rwarn"))applyResp();});
 document.addEventListener("change",e=>{if(e.target&&FIELDSET.has(e.target.id)){delete curSrc[e.target.id];markField(e.target);}});
-["ngayxuatvien","ngayvaovien","ngayvaokhoa","ngay_d0"].forEach(function(id){var el=$(id);if(el){el.addEventListener("input",applyTLock);el.addEventListener("change",applyTLock);}});
+["ngayxuatvien","ngayvaovien","ngayvaokhoa","ngay_d0","ngaytuvong","ketcuc"].forEach(function(id){var el=$(id);if(el){var f=function(){setTimeout(applyTLock,0);};el.addEventListener("input",f);el.addEventListener("change",f);}});
 ["scr_tuoi18","scr_ards","scr_pf","scr_kdongy","scr_tho72h","scr_tv24h","scr_dieutri"].forEach(function(id){var el=$(id);if(el){el.addEventListener("input",computeElig);el.addEventListener("change",computeElig);}});
 
 function _dd(a,b){if(!a||!b)return"";var x=new Date(a),y=new Date(b);if(isNaN(x.getTime())||isNaN(y.getTime()))return"";return String(Math.round((y-x)/86400000));}
@@ -1612,7 +1613,7 @@ function fbListen(){if(FB.unsub){try{FB.unsub();}catch(e){}}FB.ready=false;FB.er
       else if(mt>lmt){if(loc._scr&&!r._scr)r._scr=loc._scr;if(loc._pid&&!r._pid)r._pid=loc._pid;records[i]=r;changed=true;if(k===curK)curHit=true;}});
     fbSaveState();
     if(changed){FB.applying=true;persistLocal();FB.applying=false;renderList();
-      if(curDel)toast("Bệnh nhân đang mở đã bị xoá ở máy khác");else if(curHit)toast("Bệnh nhân đang mở vừa được sửa ở máy khác — bấm lại tên bệnh nhân để xem bản mới");}
+      if(curDel)toast("Bệnh nhân đang mở đã bị xoá ở máy khác");else if(curHit){if(!form2Editable&&editIdx!==null&&records[editIdx]){var _y=window.scrollY;fillForm(records[editIdx]);setForm2Editable(false);window.scrollTo(0,_y);toast("Bệnh nhân đang xem vừa được cập nhật từ máy khác");}else toast("Bệnh nhân đang mở vừa được sửa ở máy khác — lưu xong rồi bấm lại tên bệnh nhân để xem bản mới");}}
     if(!FB.ready){FB.ready=true;fbPush();}
     fbBadge();
   },function(e){FB.err=fbErrText(e);fbBadge();if(e&&e.code==="permission-denied"){var er=$("fberr");FB.auth.signOut().then(function(){if(er)er.textContent="Tài khoản này chưa được cấp quyền truy cập dữ liệu nghiên cứu.";});}});}
