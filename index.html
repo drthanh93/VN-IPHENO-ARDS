@@ -34,6 +34,11 @@ section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:
 section h2{margin:0 0 10px;font-size:14px;padding-left:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .fld{display:flex;flex-direction:column;gap:3px}
+.ytrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 10px;border:1px solid #d6e4f0;border-radius:8px;background:#f7fbff}
+.ytgrp{font-weight:700;color:#2e75b6;min-width:140px}
+.ytcb{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;white-space:nowrap}
+.ytcb input{width:18px;height:18px;margin:0;cursor:pointer}
+.ytcb.on{color:#1f4e79;font-weight:600}
 .fld label{font-weight:600;color:#36454f;font-size:12px}
 input,select{font:inherit;padding:6px 7px;border:1px solid #cfd8e3;border-radius:6px;width:100%;background:#fff}
 input:focus,select:focus{outline:2px solid #2E75B6aa;border-color:#2E75B6}
@@ -195,6 +200,7 @@ select.ro{pointer-events:none;background:#eef1f4;color:#333}
  .plist .edt,.plist .sav,.plist .del{font-size:17px;padding:2px 7px}
  section{padding:10px 10px;margin-bottom:10px}
  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+ .ytgrp{flex-basis:100%}
  input,select,textarea{font-size:16px}
  table.long td input,table.long td select{font-size:16px;padding:6px 4px}
  .scr-crit-l,.scr-crit-r{min-width:0}
@@ -347,14 +353,9 @@ td.ucell{position:relative}td.ucell::after{content:attr(data-u);position:absolut
 </div>
 </section><section><h2 style="border-left:6px solid #5B9BD5"><span style="color:#5B9BD5">YẾU TỐ NGUY CƠ</span></h2>
 <div class="grid">
-<div class="fld"><label for="ytnc_viemphoi" title="Yếu tố nguy cơ ARDS: viêm phổi">YTNC: Viêm phổi</label><select id="ytnc_viemphoi" title="Yếu tố nguy cơ ARDS: viêm phổi"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div>
-<div class="fld"><label for="ytnc_socnk" title="Yếu tố nguy cơ ARDS: nhiễm khuẩn ngoài phổi/ sốc nhiễm khuẩn">YTNC: Nhiễm khuẩn ngoài phổi/ sốc NK</label><select id="ytnc_socnk" title="Yếu tố nguy cơ ARDS: nhiễm khuẩn ngoài phổi/ sốc nhiễm khuẩn"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div>
-<div class="fld"><label for="ytnc_hitsac" title="Yếu tố nguy cơ ARDS: hít sặc">YTNC: Hít sặc</label><select id="ytnc_hitsac" title="Yếu tố nguy cơ ARDS: hít sặc"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div>
-<div class="fld"><label for="ytnc_dact" title="Yếu tố nguy cơ ARDS: chấn thương/ đa chấn thương">YTNC: Chấn thương/ đa chấn thương</label><select id="ytnc_dact" title="Yếu tố nguy cơ ARDS: chấn thương/ đa chấn thương"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div>
-<div class="fld"><label for="ytnc_viemtuy" title="Yếu tố nguy cơ ARDS: viêm tuỵ cấp">YTNC: Viêm tuỵ cấp</label><select id="ytnc_viemtuy" title="Yếu tố nguy cơ ARDS: viêm tuỵ cấp"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div>
-<div class="fld"><label for="ytnc_bong" title="Yếu tố nguy cơ ARDS: bỏng nặng">YTNC: Bỏng</label><select id="ytnc_bong" title="Yếu tố nguy cơ ARDS: bỏng nặng"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div>
-<div class="fld"><label for="ytnc_hauphau" title="Yếu tố nguy cơ ARDS: hậu phẫu">YTNC: Hậu phẫu</label><select id="ytnc_hauphau" title="Yếu tố nguy cơ ARDS: hậu phẫu"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div>
-<div class="fld"><label for="ytnc_truyenmau" title="Yếu tố nguy cơ ARDS: truyền máu">YTNC: Truyền máu</label><select id="ytnc_truyenmau" title="Yếu tố nguy cơ ARDS: truyền máu"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div>
+<div class="ytrow"><span class="ytgrp">YTNC tại phổi</span><label class="ytcb"><input type="checkbox" data-yt="ytnc_viemphoi"> Viêm phổi</label><label class="ytcb"><input type="checkbox" data-yt="ytnc_hitsac"> Hít sặc</label></div>
+<div class="ytrow"><span class="ytgrp">YTNC ngoài phổi</span><label class="ytcb"><input type="checkbox" data-yt="ytnc_socnk"> Nhiễm khuẩn ngoài phổi/ sốc NK</label><label class="ytcb"><input type="checkbox" data-yt="ytnc_dact"> Chấn thương/ đa chấn thương</label><label class="ytcb"><input type="checkbox" data-yt="ytnc_viemtuy"> Viêm tuỵ cấp</label><label class="ytcb"><input type="checkbox" data-yt="ytnc_bong"> Bỏng</label><label class="ytcb"><input type="checkbox" data-yt="ytnc_hauphau"> Hậu phẫu</label><label class="ytcb"><input type="checkbox" data-yt="ytnc_truyenmau"> Truyền máu</label></div>
+<div style="display:none"><select id="ytnc_viemphoi" title="Yếu tố nguy cơ ARDS: viêm phổi"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select><select id="ytnc_hitsac" title="Yếu tố nguy cơ ARDS: hít sặc"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select><select id="ytnc_socnk" title="Yếu tố nguy cơ ARDS: nhiễm khuẩn ngoài phổi/ sốc nhiễm khuẩn"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select><select id="ytnc_dact" title="Yếu tố nguy cơ ARDS: chấn thương/ đa chấn thương"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select><select id="ytnc_viemtuy" title="Yếu tố nguy cơ ARDS: viêm tuỵ cấp"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select><select id="ytnc_bong" title="Yếu tố nguy cơ ARDS: bỏng nặng"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select><select id="ytnc_hauphau" title="Yếu tố nguy cơ ARDS: hậu phẫu"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select><select id="ytnc_truyenmau" title="Yếu tố nguy cơ ARDS: truyền máu"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div>
 <div class="fld"><label for="ytnc_khac" title="Yếu tố nguy cơ ARDS khác (ghi rõ)">YTNC khác</label><input id="ytnc_khac" type="text" title="Yếu tố nguy cơ ARDS khác (ghi rõ)"></div>
 <div class="fld"><label for="tg_thomay_truoc" title="Số ngày từ khi đặt nội khí quản thở máy xâm lấn đến D0">TG thở máy trước D0 (ngày)</label><input id="tg_thomay_truoc" type="number" step="any" title="Số ngày từ khi đặt nội khí quản thở máy xâm lấn đến D0 (đơn vị: ngày)"></div>
 </div>
@@ -535,7 +536,9 @@ const DATEF=new Set(["ngaynhap", "ngayvaovien", "ngayvaokhoa", "ngay_d0", "ngayr
 function toISO(v){if(v==null||v==="")return"";if(v instanceof Date)return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0")+"-"+String(v.getDate()).padStart(2,"0");if(typeof v==="number"){var _d=new Date(Math.round((Math.floor(v+1e-6)-25569)*86400000));return _d.getUTCFullYear()+"-"+String(_d.getUTCMonth()+1).padStart(2,"0")+"-"+String(_d.getUTCDate()).padStart(2,"0");}var s=String(v).trim();var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");return s;}
 var curSrc={};
 function markField(e){if(!e)return;e.classList.remove("empty","src-f","src-m");if(e.readOnly||e.classList.contains("ro")||e.classList.contains("locked")||e.classList.contains("rlock"))return;
- if(String(e.value||"").trim()===""){e.classList.add("empty");return;}e.classList.add(curSrc[e.id]?"src-f":"src-m");}
+ if(String(e.value||"").trim()===""){e.classList.add("empty");_ytSync(e);return;}e.classList.add(curSrc[e.id]?"src-f":"src-m");_ytSync(e);}
+function _ytSync(e){if(!e||!/^ytnc_/.test(e.id))return;var cb=document.querySelector('input[data-yt="'+e.id+'"]');if(!cb)return;cb.checked=String(e.value)==="1";cb.disabled=!!e.disabled;cb.parentNode.classList.toggle("on",cb.checked);}
+document.addEventListener("change",function(ev){var cb=ev.target;if(!cb||!cb.getAttribute||!cb.getAttribute("data-yt"))return;var e=$(cb.getAttribute("data-yt"));if(!e||e.disabled)return;e.value=cb.checked?"1":"0";e.dispatchEvent(new Event("change",{bubbles:true}));_ytSync(e);});
 function clearAutofill(){curSrc={};}
 function markAll(){ORDER.forEach(c=>{const e=$(c);if(e)markField(e);});}
 var TLOCK={3:[],7:[],14:[],21:[],28:[]};ORDER.forEach(function(c){if(/^(nuoctieu|bilandich)_d/.test(c))return;var m=c.match(/_d(3|7|14|21|28)$/);if(m)TLOCK[+m[1]].push(c);});
