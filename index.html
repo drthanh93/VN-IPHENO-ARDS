@@ -36,6 +36,8 @@ section h2{margin:0 0 10px;font-size:14px;padding-left:10px}
 .fld{display:flex;flex-direction:column;gap:3px}
 .hcgrid{grid-template-columns:repeat(12,minmax(0,1fr))}
 .kcgap{visibility:hidden}
+.fldcb{justify-content:flex-end}.fldcb>.ytcb{font-size:14px;font-weight:400;color:inherit}
+.kcdl,.kctv{display:none}
 .hcgrid>.fld{grid-column:span var(--sp,3)}
 .ytrow{grid-column:1/-1;display:grid;grid-template-columns:190px 1fr;align-items:start;gap:8px 12px;padding:10px 12px;border:1px solid #d6e4f0;border-radius:8px;background:#f7fbff}
 .ytgrp{font-weight:700;color:#2e75b6;padding-top:7px}
@@ -472,25 +474,26 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 </div>
 <h3 class="hcsub" style="color:#806000;border-left-color:#806000">Thông khí cơ học</h3>
 <div class="grid">
-<div class="fld"><label for="ngayrutnkq" title="Ngày rút nội khí quản">Ngày rút NKQ (dd/mm/yyyy)</label><input id="ngayrutnkq" type="date" title="Ngày rút nội khí quản (đơn vị: dd/mm/yyyy)"></div>
+<div class="fld"><label for="ngayrutnkq" title="Ngày rút nội khí quản">Ngày rút NKQ</label><input id="ngayrutnkq" type="date" title="Ngày rút nội khí quản (đơn vị: dd/mm/yyyy)"></div>
 <div class="fld"><label for="ngayrutnkq_n" title="Số ngày từ D0 đến khi rút nội khí quản (tự tính)">Ngày rút NKQ tính từ D0 (ngày)</label><input id="ngayrutnkq_n" type="number" readonly class="ro" title="Tự động tính"></div>
 <div class="fld"><label for="vfd28" title="Ventilator-free days trong 28 ngày">Số ngày không thở máy/28 ngày (ngày)</label><input id="vfd28" type="number" step="any" title="Ventilator-free days trong 28 ngày (đơn vị: ngày)"></div>
-<div class="fld kcgap"></div>
-<div class="ytrow"><span class="ytgrp">Đặt lại NKQ</span><div class="ytitems"><label class="ytcb" title="Đặt lại nội khí quản"><input type="checkbox" data-yt="datlainkq"> Có đặt lại NKQ</label></div><div style="display:none"><select id="datlainkq" title="Đặt lại nội khí quản"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div></div>
-<div class="ytrow" id="row_datlai" style="display:none"><span class="ytgrp">↳ Đặt lại NKQ</span><div class="ytitems"><div class="fld"><label for="ngaydatlainkq" title="Ngày đặt lại nội khí quản">Ngày đặt lại NKQ (dd/mm/yyyy)</label><input id="ngaydatlainkq" type="date" title="Ngày đặt lại nội khí quản (đơn vị: dd/mm/yyyy)"></div></div></div>
+<div class="fld fldcb"><label class="ytcb" title="Đặt lại nội khí quản"><input type="checkbox" data-yt="datlainkq"> Đặt lại NKQ</label><div style="display:none"><select id="datlainkq" title="Đặt lại nội khí quản"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div></div>
+<div class="fld kcdl"><label for="ngaydatlainkq" title="Ngày đặt lại nội khí quản">Ngày đặt lại NKQ</label><input id="ngaydatlainkq" type="date" title="Ngày đặt lại nội khí quản (đơn vị: dd/mm/yyyy)"></div>
 </div>
 <h3 class="hcsub" style="color:#806000;border-left-color:#806000">Nằm viện &amp; sống còn</h3>
 <div class="grid">
-<div class="fld"><label for="ngayvaovien" title="Ngày nhập viện">Ngày vào viện (dd/mm/yyyy)</label><input id="ngayvaovien" type="date" title="Ngày nhập viện (đơn vị: dd/mm/yyyy)"></div>
-<div class="fld"><label for="ngayraicu" title="Ngày chuyển ra khỏi ICU (nếu tử vong tại ICU mà để trống thì lấy ngày tử vong)">Ngày ra ICU (dd/mm/yyyy)</label><input id="ngayraicu" type="date" title="Ngày chuyển ra khỏi ICU (đơn vị: dd/mm/yyyy)"></div>
-<div class="fld"><label for="ngayxuatvien" title="Ngày ra viện / xuất viện">Ngày xuất viện (dd/mm/yyyy)</label><input id="ngayxuatvien" type="date" title="Ngày ra viện / xuất viện (đơn vị: dd/mm/yyyy)"></div>
-<div class="fld"><label for="ngaytheodoicuoi" title="Ngày cuối cùng xác nhận người bệnh còn sống">Ngày theo dõi cuối (dd/mm/yyyy)</label><input id="ngaytheodoicuoi" type="date" title="Ngày cuối cùng xác nhận người bệnh còn sống (đơn vị: dd/mm/yyyy)"></div>
+<div class="fld"><label for="ngayvaovien" title="Ngày nhập viện">Ngày vào viện</label><input id="ngayvaovien" type="date" title="Ngày nhập viện (đơn vị: dd/mm/yyyy)"></div>
+<div class="fld"><label for="ngayraicu" title="Ngày chuyển ra khỏi ICU (nếu tử vong tại ICU mà để trống thì lấy ngày tử vong)">Ngày ra ICU</label><input id="ngayraicu" type="date" title="Ngày chuyển ra khỏi ICU (đơn vị: dd/mm/yyyy)"></div>
+<div class="fld"><label for="ngayxuatvien" title="Ngày ra viện / xuất viện">Ngày xuất viện</label><input id="ngayxuatvien" type="date" title="Ngày ra viện / xuất viện (đơn vị: dd/mm/yyyy)"></div>
+<div class="fld"><label for="ngaytheodoicuoi" title="Ngày cuối cùng xác nhận người bệnh còn sống">Ngày theo dõi cuối</label><input id="ngaytheodoicuoi" type="date" title="Ngày cuối cùng xác nhận người bệnh còn sống (đơn vị: dd/mm/yyyy)"></div>
 <div class="fld"><label for="tg_nv" title="Số ngày nằm viện = Ngày xuất viện − Ngày vào viện (tự tính)">Thời gian nằm viện (ngày)</label><input id="tg_nv" type="number" step="any" title="Số ngày nằm viện = Ngày xuất viện − Ngày vào viện (tự tính, đơn vị: ngày)"></div>
 <div class="fld"><label for="tg_icu" title="Số ngày nằm ICU = Ngày ra ICU − Ngày nhập ICU (tự tính)">Thời gian nằm ICU (ngày)</label><input id="tg_icu" type="number" step="any" title="Số ngày nằm ICU = Ngày ra ICU − Ngày nhập ICU (tự tính, đơn vị: ngày)"></div>
-<div class="fld" style="justify-content:flex-end"><label class="ytcb" style="font-size:14px;font-weight:400;color:inherit" title="Không xác định được tình trạng sống còn đến hết thời gian theo dõi"><input type="checkbox" data-yt="matdau"> Mất theo dõi</label><div style="display:none"><select id="matdau" title="Không xác định được tình trạng sống còn đến hết thời gian theo dõi"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div></div>
-<div class="fld kcgap"></div>
-<div class="ytrow"><span class="ytgrp">Kết cục điều trị</span><div class="ytitems"><label class="ytcb" title="Kết cục lúc kết thúc theo dõi"><input type="checkbox" data-yt="ketcuc"> Tử vong / nặng xin về</label></div><div style="display:none"><select id="ketcuc" title="Kết cục lúc kết thúc theo dõi"><option value="">—</option><option value="1">1 — Tử vong/nặng xin về</option><option value="0">0 — Sống</option></select></div></div>
-<div class="ytrow" id="row_tuvong" style="display:none"><span class="ytgrp">↳ Tử vong</span><div class="ytitems"><div class="fld"><label for="ngaytuvong" title="Ngày người bệnh tử vong">Ngày tử vong (dd/mm/yyyy)</label><input id="ngaytuvong" type="date" title="Ngày người bệnh tử vong (đơn vị: dd/mm/yyyy)"></div><label class="ytcb" title="Tử vong vào ngày thứ 28 từ lúc nhập ICU (tự tính)"><input type="checkbox" data-yt="tv28"> Tử vong ngày 28</label><label class="ytcb" title="Tử vong vào ngày thứ 90 từ lúc nhập ICU (tự tính)"><input type="checkbox" data-yt="tv90"> Tử vong ngày 90</label><div class="fld"><label for="ngaytuvong_n" title="Số ngày từ D0 đến khi tử vong (tự tính)">Ngày tử vong tính từ D0 (ngày)</label><input id="ngaytuvong_n" type="number" readonly class="ro" title="Tự động tính"></div></div><div style="display:none"><select id="tv28" title="Tử vong vào ngày thứ 28 từ lúc nhập ICU"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select><select id="tv90" title="Tử vong vào ngày thứ 90 từ lúc nhập ICU"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div></div>
+<div class="fld fldcb"><label class="ytcb" title="Không xác định được tình trạng sống còn đến hết thời gian theo dõi"><input type="checkbox" data-yt="matdau"> Mất theo dõi</label><div style="display:none"><select id="matdau" title="Không xác định được tình trạng sống còn đến hết thời gian theo dõi"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div></div>
+<div class="fld fldcb"><label class="ytcb" title="Kết cục lúc kết thúc theo dõi"><input type="checkbox" data-yt="ketcuc"> Tử vong/nặng xin về</label><div style="display:none"><select id="ketcuc" title="Kết cục lúc kết thúc theo dõi"><option value="">—</option><option value="1">1 — Tử vong/nặng xin về</option><option value="0">0 — Sống</option></select></div></div>
+<div class="fld kctv"><label for="ngaytuvong" title="Ngày người bệnh tử vong">Ngày tử vong</label><input id="ngaytuvong" type="date" title="Ngày người bệnh tử vong (đơn vị: dd/mm/yyyy)"></div>
+<div class="fld fldcb kctv"><label class="ytcb" title="Tử vong vào ngày thứ 28 từ lúc nhập ICU (tự tính)"><input type="checkbox" data-yt="tv28"> Tử vong ngày 28</label><div style="display:none"><select id="tv28" title="Tử vong vào ngày thứ 28 từ lúc nhập ICU"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div></div>
+<div class="fld fldcb kctv"><label class="ytcb" title="Tử vong vào ngày thứ 90 từ lúc nhập ICU (tự tính)"><input type="checkbox" data-yt="tv90"> Tử vong ngày 90</label><div style="display:none"><select id="tv90" title="Tử vong vào ngày thứ 90 từ lúc nhập ICU"><option value="">—</option><option value="1">1 — Có</option><option value="0">0 — Không</option></select></div></div>
+<div class="fld kctv"><label for="ngaytuvong_n" title="Số ngày từ D0 đến khi tử vong (tự tính)">Ngày tử vong tính từ D0 (ngày)</label><input id="ngaytuvong_n" type="number" readonly class="ro" title="Tự động tính"></div>
 </div>
 </section></div></div></div>
   <div id="figbox" onclick="this.style.display='none'"><img id="figimg" alt="Sơ đồ 2.1"></div>
@@ -526,8 +529,8 @@ var curSrc={};
 function markField(e){if(!e)return;e.classList.remove("empty","src-f","src-m");if(e.readOnly||e.classList.contains("ro")||e.classList.contains("locked")||e.classList.contains("rlock"))return;
  if(String(e.value||"").trim()===""){e.classList.add("empty");_ytSync(e);return;}e.classList.add(curSrc[e.id]?"src-f":"src-m");_ytSync(e);}
 function _ytSync(e){if(!e||e.tagName!=="SELECT")return;var cb=document.querySelector('input[data-yt="'+e.id+'"]');if(!cb)return;cb.checked=String(e.value)==="1";cb.disabled=!!e.disabled||e.classList.contains("ro");cb.parentNode.classList.toggle("on",cb.checked);cb.parentNode.classList.toggle("cbempty",String(e.value)===""&&!e.disabled&&!e.classList.contains("locked")&&!e.classList.contains("ro"));}
-function _tickSub(par,row,ids){var on=_v(par)==="1",r=$(row);if(r)r.style.display=on?"":"none";if(!on&&form2Editable&&_v(par)!=="")ids.forEach(function(id){var d=$(id);if(d&&d.value!==""){d.value="";markField(d);}});}
-function applyTuvong(){_tickSub("ketcuc","row_tuvong",["ngaytuvong"]);_tickSub("datlainkq","row_datlai",["ngaydatlainkq"]);}
+function _tickSub(par,row,ids){var on=_v(par)==="1";document.querySelectorAll("."+row).forEach(function(r){r.style.display=on?"flex":"none";});if(!on&&form2Editable&&_v(par)!=="")ids.forEach(function(id){var d=$(id);if(d&&d.value!==""){d.value="";markField(d);}});}
+function applyTuvong(){_tickSub("ketcuc","kctv",["ngaytuvong"]);_tickSub("datlainkq","kcdl",["ngaydatlainkq"]);}
 /* Điều trị theo thời điểm: thời điểm đã có số liệu thì ô không tick = 0 */
 var TX_CB=["vaso","gianco","namsap","peepcao","corti","ivig","lochapphu","thayhuyettuong","ecmo"];
 function txFillZero(){DER_TP.forEach(function(t){var re=new RegExp("_"+t+"$"),has=ORDER.some(function(c){if(!re.test(c)||TX_CB.indexOf(c.slice(0,c.length-t.length-1))>=0)return false;var e=$(c);return e&&!e.readOnly&&!e.classList.contains("ro")&&!e.disabled&&String(e.value).trim()!=="";});
