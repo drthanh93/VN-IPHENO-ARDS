@@ -879,7 +879,8 @@ function pickTP(tp){if(editIdx===null||!records[editIdx]){if(!_formHasData()){to
  _tpPick=tp;var f=$("tpfile");f.value="";f.click();}
 function _formHasData(){return ORDER.some(function(c){if(c==="bmi"||c==="cci"||c==="stt"||c==="ngaynhap")return false;if(typeof DEF_IDS_CM!=="undefined"&&(DEF_IDS_CM.indexOf(c)>=0||DEF_IDS_YT.indexOf(c)>=0||c==="benhnenkhac"||c==="ytnc_khac"))return false;var e=$(c);return e&&!e.readOnly&&String(e.value).trim()!=="";});}
 async function onTPFiles(fl){var files=Array.from(fl||[]);if(!files.length||!_tpPick)return;
- if(editIdx===null||!records[editIdx]){await saveRec();if(editIdx===null||!records[editIdx]){toast("Chưa lưu được bệnh nhân mới nên chưa thêm file được");return;}}var tp=_tpPick;if(tp==="hc")return onHCFiles(files);var n=parseInt(tp.slice(1),10);
+ if(editIdx===null||!records[editIdx]){await saveRec();if(editIdx===null||!records[editIdx]){toast("Chưa lưu được bệnh nhân mới nên chưa thêm file được");return;}setForm2Editable(true);$("who").textContent="Đang sửa: "+label(records[editIdx],editIdx);}
+ if(!form2Editable)setForm2Editable(true);var tp=_tpPick;if(tp==="hc")return onHCFiles(files);var n=parseInt(tp.slice(1),10);
  toast("Đang đọc "+files.length+" file…");var ok=await loadPdfJs();
  var res={tp:tp,files:[],cand:{},warn:[],strong:false};var hn=_fold(_v("hoten"));
  var d0=_v("ngay_d0"),exp=null;if(d0){var dd=new Date(d0);dd.setDate(dd.getDate()+n);exp=dd;}
@@ -900,7 +901,7 @@ async function onTPFiles(fl){var files=Array.from(fl||[]);if(!files.length||!_tp
  _imp=res;showImport();}
 function showImport(){var R=_imp,h='<div class="impcard"><h3>📎 '+(R.tp==="hc"?"File hành chính &amp; bệnh lý nền":("File thời điểm "+R.tp.toUpperCase()))+' — '+eh(label(records[editIdx],editIdx))+'</h3>';
  h+='<table class="imptbl"><tr><th>File</th><th>Loại phiếu</th><th>T/G lấy mẫu</th><th>Kết quả</th></tr>';
- R.files.forEach(function(i){h+='<tr><td>'+eh(i.file.name)+'</td><td>'+eh((i.kinds&&i.kinds.length>1)?i.kinds.map(function(x){return KIND_LB[x]||x;}).join(" + "):(KIND_LB[i.kind]||"—"))+'</td><td>'+eh(i.when||"—")+'</td><td>'+(i.note?eh(i.note):("đọc được "+i.n+" chỉ số"))+(i.raw.length?('<br><span class="impraw">Không điền: '+eh(i.raw.join("; "))+'</span>'):'')+'</td></tr>';});
+ R.files.forEach(function(i){h+='<tr><td>'+eh(i.file.name)+'</td><td>'+eh((i.kinds&&i.kinds.length>1)?i.kinds.map(function(x){return KIND_LB[x]||x;}).join(" + "):((R.tp==="hc"&&typeof HC_LB!=="undefined"&&HC_LB[i.kind])||KIND_LB[i.kind]||"—"))+'</td><td>'+eh(i.when||"—")+'</td><td>'+(i.note?eh(i.note):("đọc được "+i.n+" chỉ số"))+(i.raw.length?('<br><span class="impraw">Không điền: '+eh(i.raw.join("; "))+'</span>'):'')+'</td></tr>';});
  h+='</table>';
  if(R.warn.length)h+='<div class="impwarn">'+R.warn.map(eh).join("<br>")+(R.strong?'<br><b>Vì tên hoặc ngày lấy mẫu không khớp, các ô bên dưới đang được BỎ CHỌN để tránh điền nhầm bệnh nhân. Nếu đúng là phiếu của bệnh nhân này, bấm "☑ Chọn tất cả ô trống" rồi bấm Điền.</b>':'')+'</div>';
  var ids=Object.keys(R.cand).sort(function(a,b){return ORDER.indexOf(a)-ORDER.indexOf(b);});
@@ -910,7 +911,7 @@ function showImport(){var R=_imp,h='<div class="impcard"><h3>📎 '+(R.tp==="hc"
    h+='<tr class="'+(cur!==""&&!same?"impconf":"")+'"><td><input type="checkbox" data-id="'+id+'"'+chk+dis+'></td><td>'+eh(_lbl(id))+'</td><td><b>'+eh(_shown(id,c.best.v))+'</b></td><td>'+eh(c.best.kind+": "+c.best.src)+(c.alt.length?('<br><span class="impraw">cũng có: '+c.alt.map(function(a){return eh(a.kind+": "+a.src);}).join("; ")+'</span>'):'')+'</td><td>'+(cur===""?"—":(same?"giống":('<b class="impold">'+eh(_shown(id,cur))+'</b> (bỏ ✔ để giữ)')))+'</td></tr>';});
   h+='</table>';}
  else h+='<p>Không có chỉ số nào để điền tự động.</p>';
- h+='<p class="impnote">'+(dirHandle?(R.tp==="hc"?'File sẽ được lưu vào folder của bệnh nhân, giữ nguyên tên file.':('File sẽ được lưu vào folder của bệnh nhân với tiền tố <b>'+R.tp.toUpperCase()+'_</b>.')):'Phần mềm chỉ đọc số liệu, không lưu file PDF gốc.')+' Sau khi điền, bệnh nhân được lưu tự động.</p>';
+ h+='<p class="impnote">'+((typeof cloudFilesOn==="function"&&cloudFilesOn())?'File PDF gốc được lưu online cùng bệnh nhân (mở lại được ở mọi máy).':dirHandle?(R.tp==="hc"?'File sẽ được lưu vào folder của bệnh nhân, giữ nguyên tên file.':('File sẽ được lưu vào folder của bệnh nhân với tiền tố <b>'+R.tp.toUpperCase()+'_</b>.')):'Phần mềm chỉ đọc số liệu, không lưu file PDF gốc.')+' Sau khi điền, bệnh nhân được lưu tự động.</p>';
  h+='<div class="impbtns">'+(ids.length?'<button class="alt" onclick="impCheckAll()">☑ Chọn tất cả ô trống</button>':'')+'<button class="ok" onclick="applyImport(true)">✔ Điền vào phần mềm</button><button class="warn" onclick="closeImport()">Huỷ</button></div></div>';
  var b=$("impbox");b.innerHTML=h;b.style.display="flex";}
 function impCheckAll(){$("impbox").querySelectorAll('input[type=checkbox][data-id]').forEach(function(cb){if(cb.disabled)return;if(String(_v(cb.getAttribute('data-id'))).trim()==='')cb.checked=true;});}
@@ -964,15 +965,30 @@ async function delTPFile(t,n){
  var _sa=syncAllFolders;syncAllFolders=async function(){await _sa();renderTPFiles();};})();
 
 /* ---------- Đọc phiếu hành chính: Tóm tắt khám bệnh, Giấy ra viện ---------- */
-function hcKind(t){if(/GIẤY\s+RA\s+VIỆN/i.test(t))return"grv";if(/TÓM\s+TẮT\s+KHÁM\s+BỆNH|MEDICAL\s+SUMMARY/i.test(t))return"tomtat";if(/PHIẾU\s+THEO\s+DÕI\s+ĐIỀU\s+TRỊ/i.test(t))return"ls";return"";}
-var HC_LB={grv:"Giấy ra viện",tomtat:"Tóm tắt khám bệnh",ls:"Phiếu theo dõi điều trị"};
+function hcKind(t){if(/GIẤY\s+RA\s+VIỆN/i.test(t))return"grv";if(/TÓM\s+TẮT\s+KHÁM\s+BỆNH|MEDICAL\s+SUMMARY/i.test(t))return"tomtat";if(/PHIẾU\s+THEO\s+DÕI\s+ĐIỀU\s+TRỊ/i.test(t))return"ls";if(/PHIẾU\s+KẾT\s+QUẢ\s+XÉT\s+NGHIỆM/i.test(t)||(/Họ (?:và )?tên[^:\n]*:/i.test(t)&&/Năm sinh\s*:/i.test(t)))return"xn";return"";}
+var HC_LB={grv:"Giấy ra viện",tomtat:"Tóm tắt khám bệnh",ls:"Phiếu theo dõi điều trị",xn:"Phiếu kết quả xét nghiệm"};
 var CM_LB={tha:"Tăng huyết áp",dtd:"Đái tháo đường",copd:"COPD",suytim:"Suy tim"};
 var CM_KW={tha:/tăng huyết áp|(^|[^A-Za-zÀ-ỹ])THA(?![A-Za-zÀ-ỹ])/i,dtd:/đái tháo đường|(^|[^A-Za-zÀ-ỹ])ĐTĐ(?![A-Za-zÀ-ỹ])/i,copd:/(^|[^A-Za-zÀ-ỹ])(COPD|BPTNMT)(?![A-Za-zÀ-ỹ])|phổi tắc nghẽn/i,suytim:/suy tim/i};
 var CM_ICD={tha:/^I1[0-5]/,dtd:/^E1[0-4]/,copd:/^J44/,suytim:/^I50/};
 function _dmy(d,m,y){return y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");}
+/* Phần đầu phiếu kết quả xét nghiệm (Sinh hoá / Huyết học / KMĐM): Họ tên, Năm sinh, Giới tính, PID, T/G lấy mẫu */
+function parseXnHeader(lines,r){var T=lines.join("\n"),m;function add(f,v,src,rk,opt){r.items.push({f:f,v:String(v),src:src,rk:rk||1,opt:!!opt});}
+ lines.some(function(L){var x=L.match(/Họ (?:và )?tên(?: NB| người bệnh)?\s*:\s*(.+?)\s*(?:Năm sinh|Tuổi|Giới tính)\s*:/i)||L.match(/Họ (?:và )?tên(?: NB| người bệnh)?\s*:\s*(.+?)\s*$/i);if(x){var nm=x[1].replace(/\s+/g," ").trim();if(nm&&!/\d/.test(nm)){r.name=nm;return true;}}return false;});
+ if(r.name)add("hoten",r.name,"Họ tên: "+r.name);
+ m=T.match(/Giới tính\s*:\s*(Nam|Nữ)/i);if(m)add("gioitinh",/^nam$/i.test(m[1])?"1":"0","Giới tính: "+m[1]);
+ var ny=T.match(/Năm sinh\s*:\s*(\d{4})/i),tg=T.match(/T\/G lấy mẫu\s*:\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/),ta=T.match(/Tuổi\s*:\s*(\d{1,3})\b/);
+ if(tg){var yy=tg[3].length===2?"20"+tg[3]:tg[3];r.when=yy+"-"+tg[2].padStart(2,"0")+"-"+tg[1].padStart(2,"0");}
+ if(ny){var by=+ny[1],vv=String(_v("ngayvaovien")||""),ry=null,how="";
+  if(/^\d{4}-/.test(vv)){ry=+vv.slice(0,4);how="năm vào viện "+ry;}else if(r.when){ry=+r.when.slice(0,4);how="năm lấy mẫu "+ry;}
+  if(ry&&ry>=by&&ry-by<130)add("tuoi",ry-by,"Năm sinh "+by+" → "+how+" − "+by+" (tính theo năm, chưa trừ tháng sinh)");}
+ else if(ta)add("tuoi",+ta[1],"Tuổi: "+ta[1]);
+ m=T.match(/\bPID\s*:\s*([A-Z]{0,3}\d{5,})/);if(m&&$("sohs"))add("sohs",m[1],"PID: "+m[1]+" — chỉ tick nếu PID dùng làm số hồ sơ",1,true);
+ var re=/\b([A-Z]\d{2}(?:\.\d{1,2})?)\s*-\s*([^;\/\n]+?)(?=\s{2,}|;|\/|\n|$)/g,x,seen={};while((x=re.exec(T))){if(seen[x[1]])continue;seen[x[1]]=1;r.icd.push(x[1]+" "+x[2].trim());}
+ r.found={};return r;}
 function parseHcText(lines,kind){var T=lines.join("\n"),r={kind:kind,items:[],name:"",icd:[]},m;
  function add(f,v,src,rk,opt){r.items.push({f:f,v:String(v),src:src,rk:rk||2,opt:!!opt});}
  m=T.match(/Họ và tên(?: người bệnh)?[^:\n]*:\s*([A-ZÀ-Ỹ][A-ZÀ-Ỹ\s]+?)(?=\s{2,}|\s+\d+\.\s|\s+Giới tính|\n|$)/);if(m){r.name=m[1].trim();add("hoten",r.name,"Họ và tên: "+r.name);}
+ if(kind==="xn")return parseXnHeader(lines,r);
  var dob=T.match(/Ngày(?:\/tháng\/năm)? sinh[^:\n]*:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/);
  m=T.match(/(?:Giới tính|Nam \(Male\)\/ Nữ \(Female\))\s*:\s*(Nam|Nữ)/i);if(m)add("gioitinh",/^nam$/i.test(m[1])?"1":"0","Giới: "+m[1]);
  m=T.match(/Mã Hồ sơ:\s*(\d+)/);if(m)add("sohs",m[1],"Mã Hồ sơ: "+m[1]);
@@ -998,8 +1014,8 @@ async function onHCFiles(files){toast("Đang đọc "+files.length+" file…");v
   if(!/\.pdf$/i.test(f.name)){info.note="không phải PDF — chỉ lưu file";continue;}
   if(!ok){info.note="không tải được bộ đọc PDF (cần mạng) — chỉ lưu file";continue;}
   try{var L=await pdfLines(new Uint8Array(await f.arrayBuffer()));var k=hcKind(L.join("\n"));
-   if(!k){info.note="Không nhận ra loại phiếu (đọc được: Tóm tắt khám bệnh, Giấy ra viện) — chỉ lưu file";continue;}
-   var r=parseHcText(L,k);info.kind=k;info.name=r.name;info.n=r.items.length;parsed++;if(r.icd.length)info.raw=["Mã ICD trong phiếu: "+r.icd.join("; ")];
+   if(!k){info.note="Không nhận ra loại phiếu (đọc được: Tóm tắt khám bệnh, Giấy ra viện, Phiếu kết quả xét nghiệm) — chỉ lưu file";continue;}
+   var r=parseHcText(L,k);info.kind=k;info.name=r.name;info.n=r.items.length;if(r.when)info.when=r.when;if(k!=="xn")parsed++;if(r.icd.length)info.raw=[(k==="xn"?"Chẩn đoán trên phiếu: ":"Mã ICD trong phiếu: ")+r.icd.join("; ")];
    if(r.name&&hn&&_fold(r.name)!==hn){res.warn.push("⚠ "+f.name+": tên trong phiếu là \""+r.name+"\" — KHÁC bệnh nhân đang mở (\""+_v("hoten")+"\")");res.strong=true;}
    r.items.forEach(function(it){var id=it.f;if(!$(id))return;var c={v:it.v,rk:it.rk,src:it.src,file:f.name,fi:fi,kind:HC_LB[k]||k};var cur=res.cand[id];
     if(!cur)res.cand[id]={best:c,alt:[],opt:it.opt};else if(c.rk>cur.best.rk){cur.alt.push(cur.best);cur.best=c;cur.opt=it.opt;}else cur.alt.push(c);});
