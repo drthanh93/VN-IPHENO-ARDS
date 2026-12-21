@@ -961,30 +961,45 @@ async function delTPFile(t,n){
  var _sa=syncAllFolders;syncAllFolders=async function(){await _sa();renderTPFiles();};})();
 
 /* ---------- Đọc phiếu hành chính: Tóm tắt khám bệnh, Giấy ra viện ---------- */
-function hcKind(t){if(/GIẤY\s+RA\s+VIỆN/i.test(t))return"grv";if(/TÓM\s+TẮT\s+KHÁM\s+BỆNH|MEDICAL\s+SUMMARY/i.test(t))return"tomtat";if(/PHIẾU\s+THEO\s+DÕI\s+ĐIỀU\s+TRỊ/i.test(t))return"ls";if(/PHIẾU\s+KẾT\s+QUẢ\s+XÉT\s+NGHIỆM/i.test(t)||(/Họ (?:và )?tên[^:\n]*:/i.test(t)&&/Năm sinh\s*:/i.test(t)))return"xn";return"";}
-var HC_LB={grv:"Giấy ra viện",tomtat:"Tóm tắt khám bệnh",ls:"Phiếu theo dõi điều trị",xn:"Phiếu kết quả xét nghiệm"};
+function hcKind(t){if(/GIẤY\s+RA\s+VIỆN/i.test(t))return"grv";if(/TÓM\s+TẮT\s+KHÁM\s+BỆNH|MEDICAL\s+SUMMARY/i.test(t))return"tomtat";if(/PHIẾU\s+THEO\s+DÕI\s+ĐIỀU\s+TRỊ/i.test(t))return"ls";if(/PHIẾU\s+KẾT\s+QUẢ\s+XÉT\s+NGHIỆM/i.test(t))return"xn";if(/Họ (?:và )?tên[^:\n]{0,20}:/i.test(t)&&/(Năm sinh|Ngày sinh|Sinh ngày|Tuổi|Giới tính)\s*:/i.test(t))return"hdr";return"";}
+var HC_LB={grv:"Giấy ra viện",tomtat:"Tóm tắt khám bệnh",ls:"Phiếu theo dõi điều trị",xn:"Phiếu kết quả xét nghiệm",hdr:"Phiếu có thông tin hành chính"};
 var CM_LB={tha:"Tăng huyết áp",dtd:"Đái tháo đường",copd:"COPD",suytim:"Suy tim"};
 var CM_KW={tha:/tăng huyết áp|(^|[^A-Za-zÀ-ỹ])THA(?![A-Za-zÀ-ỹ])/i,dtd:/đái tháo đường|(^|[^A-Za-zÀ-ỹ])ĐTĐ(?![A-Za-zÀ-ỹ])/i,copd:/(^|[^A-Za-zÀ-ỹ])(COPD|BPTNMT)(?![A-Za-zÀ-ỹ])|phổi tắc nghẽn/i,suytim:/suy tim/i};
 var CM_ICD={tha:/^I1[0-5]/,dtd:/^E1[0-4]/,copd:/^J44/,suytim:/^I50/};
 function _dmy(d,m,y){return y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");}
-/* Phần đầu phiếu kết quả xét nghiệm (Sinh hoá / Huyết học / KMĐM): Họ tên, Năm sinh, Giới tính, PID, T/G lấy mẫu */
-function parseXnHeader(lines,r){var T=lines.join("\n"),m;function add(f,v,src,rk,opt){r.items.push({f:f,v:String(v),src:src,rk:rk||1,opt:!!opt});}
- lines.some(function(L){var x=L.match(/Họ (?:và )?tên(?: NB| người bệnh)?\s*:\s*(.+?)\s*(?:Năm sinh|Tuổi|Giới tính)\s*:/i)||L.match(/Họ (?:và )?tên(?: NB| người bệnh)?\s*:\s*(.+?)\s*$/i);if(x){var nm=x[1].replace(/\s+/g," ").trim();if(nm&&!/\d/.test(nm)){r.name=nm;return true;}}return false;});
+/* Phần hành chính ở đầu mọi phiếu BVCR (phiếu xét nghiệm, phiếu theo dõi điều trị, phiếu chăm sóc…):
+   Họ tên (NB), Ngày sinh / Năm sinh / Tuổi, Giới tính, Số vào viện, Mã BA, PID, T/G lấy mẫu */
+var HDR_STOP="(?:Năm sinh|Ngày sinh|Sinh ngày|Tuổi|Giới tính|Giới|Mã số ID|PID|Khoa|Phòng|Địa chỉ)\\s*:";
+function _ageAt(by,bm,bd,ref){var y=+ref.slice(0,4),m=+ref.slice(5,7),d=+ref.slice(8,10);return y-by-((m<bm||(m===bm&&d<bd))?1:0);}
+function parseHdr(lines,r){var T=lines.join("\n"),m;function add(f,v,src,rk,opt){r.items.push({f:f,v:String(v),src:src,rk:rk||1,opt:!!opt});}
+ var reN=new RegExp("Họ (?:và )?tên(?: NB| người bệnh| bệnh nhân)?\\s*:\\s*(.+?)\\s*(?:"+HDR_STOP+"|\\s{3,}|$)","i");
+ lines.some(function(L){var x=L.match(reN);if(x){var nm=x[1].replace(/\s+/g," ").trim();if(nm.length>=3&&!/\d/.test(nm)){r.name=nm;return true;}}return false;});
  if(r.name)add("hoten",r.name,"Họ tên: "+r.name);
  m=T.match(/Giới tính\s*:\s*(Nam|Nữ)/i);if(m)add("gioitinh",/^nam$/i.test(m[1])?"1":"0","Giới tính: "+m[1]);
- var ny=T.match(/Năm sinh\s*:\s*(\d{4})/i),tg=T.match(/T\/G lấy mẫu\s*:\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/),ta=T.match(/Tuổi\s*:\s*(\d{1,3})\b/);
- if(tg){var yy=tg[3].length===2?"20"+tg[3]:tg[3];r.when=yy+"-"+tg[2].padStart(2,"0")+"-"+tg[1].padStart(2,"0");}
- if(ny){var by=+ny[1],vv=String(_v("ngayvaovien")||""),ry=null,how="";
-  if(/^\d{4}-/.test(vv)){ry=+vv.slice(0,4);how="năm vào viện "+ry;}else if(r.when){ry=+r.when.slice(0,4);how="năm lấy mẫu "+ry;}
-  if(ry&&ry>=by&&ry-by<130)add("tuoi",ry-by,"Năm sinh "+by+" → "+how+" − "+by+" (tính theo năm, chưa trừ tháng sinh)");}
- else if(ta)add("tuoi",+ta[1],"Tuổi: "+ta[1]);
- m=T.match(/\bPID\s*:\s*([A-Z]{0,3}\d{5,})/);if(m&&$("sohs"))add("sohs",m[1],"PID: "+m[1]+" — chỉ tick nếu PID dùng làm số hồ sơ",1,true);
+ var tg=T.match(/T\/G lấy mẫu\s*:\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+ if(tg){var yy=tg[3].length===2?"20"+tg[3]:tg[3];r.when=_dmy(tg[1],tg[2],yy);}
+ var dob=T.match(/(?:Ngày sinh|Sinh ngày|Ngày\/tháng\/năm sinh)[^:\n]{0,20}:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i),
+     ny=T.match(/Năm sinh\s*:\s*(\d{4})/i),ta=T.match(/Tuổi\s*:\s*(\d{1,3})\b/i),
+     vv=String(_v("ngayvaovien")||""),ref=/^\d{4}-\d\d-\d\d/.test(vv)?vv:(r.when||""),how=/^\d{4}-/.test(vv)?"ngày vào viện":"ngày lấy mẫu";
+ if(dob&&ref){var a=_ageAt(+dob[3],+dob[2],+dob[1],ref);if(a>=0&&a<130)add("tuoi",a,"Ngày sinh "+dob[1]+"/"+dob[2]+"/"+dob[3]+" → tuổi tại "+how+" "+ref.split("-").reverse().join("/"),2);}
+ else if(ta)add("tuoi",+ta[1],"Tuổi: "+ta[1]+(dob?" (ngày sinh "+dob[1]+"/"+dob[2]+"/"+dob[3]+")":"")+" — tuổi in trên phiếu");
+ else if(ny&&ref){var by=+ny[1],ry=+ref.slice(0,4);if(ry>=by&&ry-by<130)add("tuoi",ry-by,"Năm sinh "+by+" → năm "+(how==="ngày vào viện"?"vào viện":"lấy mẫu")+" "+ry+" − "+by+" (chưa trừ tháng sinh)");}
+ if($("sohs")){
+  m=T.match(/Mã (?:Hồ sơ|HS)\s*:\s*([A-Z]{0,3}\d{5,})/i);if(m)add("sohs",m[1],"Mã hồ sơ: "+m[1],3);
+  m=T.match(/Số vào viện\s*:\s*([A-Z]{0,3}\d{5,})/i)||T.match(/\bSNV\s*:\s*(\d{6,})/);if(m)add("sohs",m[1],"Số vào viện: "+m[1]+" — chỉ tick nếu đây là số hồ sơ sếp dùng",2,true);
+  m=T.match(/Mã BA\s*:\s*([A-Z]{0,3}\d{5,})/i);if(m)add("sohs",m[1],"Mã BA: "+m[1]+" — chỉ tick nếu đây là số hồ sơ sếp dùng",1,true);
+  m=T.match(/\bPID\s*:\s*([A-Z]{0,3}\d{5,})/);if(m)add("sohs",m[1],"PID: "+m[1]+" — chỉ tick nếu đây là số hồ sơ sếp dùng",0,true);}
+ return r;}
+function _icdOnly(T,r){
  var re=/\b([A-Z]\d{2}(?:\.\d{1,2})?)\s*-\s*([^;\/\n]+?)(?=\s{2,}|;|\/|\n|$)/g,x,seen={};while((x=re.exec(T))){if(seen[x[1]])continue;seen[x[1]]=1;r.icd.push(x[1]+" "+x[2].trim());}
  r.found={};return r;}
+/* giữ 1 giá trị tốt nhất cho mỗi ô trong cùng một file; các nguồn khác hiện ở "cũng có" */
+function _bestPerField(r){var by={},order=[];r.items.forEach(function(it){var c=by[it.f];if(!c){by[it.f]={best:it,alt:[]};order.push(it.f);}else if(it.rk>c.best.rk){c.alt.push(c.best);c.best=it;}else c.alt.push(it);});
+ r.items=order.map(function(f){var c=by[f];c.best.alts=c.alt;return c.best;});return r;}
 function parseHcText(lines,kind){var T=lines.join("\n"),r={kind:kind,items:[],name:"",icd:[]},m;
  function add(f,v,src,rk,opt){r.items.push({f:f,v:String(v),src:src,rk:rk||2,opt:!!opt});}
  m=T.match(/Họ và tên(?: người bệnh)?[^:\n]*:\s*([A-ZÀ-Ỹ][A-ZÀ-Ỹ\s]+?)(?=\s{2,}|\s+\d+\.\s|\s+Giới tính|\n|$)/);if(m){r.name=m[1].trim();add("hoten",r.name,"Họ và tên: "+r.name);}
- if(kind==="xn")return parseXnHeader(lines,r);
+ parseHdr(lines,r);if(kind==="xn"||kind==="hdr"){_icdOnly(T,r);return _bestPerField(r);}
  var dob=T.match(/Ngày(?:\/tháng\/năm)? sinh[^:\n]*:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/);
  m=T.match(/(?:Giới tính|Nam \(Male\)\/ Nữ \(Female\))\s*:\s*(Nam|Nữ)/i);if(m)add("gioitinh",/^nam$/i.test(m[1])?"1":"0","Giới: "+m[1]);
  m=T.match(/Mã Hồ sơ:\s*(\d+)/);if(m)add("sohs",m[1],"Mã Hồ sơ: "+m[1]);
@@ -1002,7 +1017,7 @@ function parseHcText(lines,kind){var T=lines.join("\n"),r={kind:kind,items:[],na
  /* mã ICD trong chẩn đoán */
  var re=/\b([A-Z]\d{2}(?:\.\d{1,2})?)\s*-\s*([^;\/\n]+)/g,x,seen={};while((x=re.exec(T))){var c=x[1];if(seen[c])continue;seen[c]=1;r.icd.push(c+" "+x[2].trim());
   Object.keys(CM_ICD).forEach(function(k){if(CM_ICD[k].test(c)&&!found[k]){found[k]=1;add(k,"1","Chẩn đoán ICD "+c+" – "+x[2].trim().slice(0,60)+" (chỉ tick nếu là bệnh có TRƯỚC nhập viện)",1,true);}});}
- r.found=found;return r;}
+ r.found=found;return _bestPerField(r);}
 
 async function onHCFiles(files){toast("Đang đọc "+files.length+" file…");var ok=await loadPdfJs();
  var res={tp:"hc",files:[],cand:{},warn:[],strong:false},hn=_fold(_v("hoten")),parsed=0;
@@ -1010,11 +1025,12 @@ async function onHCFiles(files){toast("Đang đọc "+files.length+" file…");v
   if(!/\.pdf$/i.test(f.name)){info.note="không phải PDF — chỉ lưu file";continue;}
   if(!ok){info.note="không tải được bộ đọc PDF (cần mạng) — chỉ lưu file";continue;}
   try{var L=await pdfLines(new Uint8Array(await f.arrayBuffer()));var k=hcKind(L.join("\n"));
-   if(!k){info.note="Không nhận ra loại phiếu (đọc được: Tóm tắt khám bệnh, Giấy ra viện, Phiếu kết quả xét nghiệm) — chỉ lưu file";continue;}
-   var r=parseHcText(L,k);info.kind=k;info.name=r.name;info.n=r.items.length;if(r.when)info.when=r.when;if(k!=="xn")parsed++;if(r.icd.length)info.raw=[(k==="xn"?"Chẩn đoán trên phiếu: ":"Mã ICD trong phiếu: ")+r.icd.join("; ")];
+   if(!k){info.note="Không nhận ra loại phiếu (không thấy Họ tên / Ngày sinh / Giới tính trong file) — chỉ lưu file";continue;}
+   var r=parseHcText(L,k);info.kind=k;info.name=r.name;info.n=r.items.length;if(r.when)info.when=r.when;if(k==="grv"||k==="tomtat")parsed++;if(r.icd.length)info.raw=[(k==="xn"?"Chẩn đoán trên phiếu: ":"Mã ICD trong phiếu: ")+r.icd.join("; ")];
    if(r.name&&hn&&_fold(r.name)!==hn){res.warn.push("⚠ "+f.name+": tên trong phiếu là \""+r.name+"\" — KHÁC bệnh nhân đang mở (\""+_v("hoten")+"\")");res.strong=true;}
    r.items.forEach(function(it){var id=it.f;if(!$(id))return;var c={v:it.v,rk:it.rk,src:it.src,file:f.name,fi:fi,kind:HC_LB[k]||k};var cur=res.cand[id];
-    if(!cur)res.cand[id]={best:c,alt:[],opt:it.opt};else if(c.rk>cur.best.rk){cur.alt.push(cur.best);cur.best=c;cur.opt=it.opt;}else cur.alt.push(c);});
+    var al=(it.alts||[]).map(function(a){return {v:a.v,rk:a.rk,src:a.src,file:f.name,fi:fi,kind:HC_LB[k]||k};});
+    if(!cur)res.cand[id]={best:c,alt:al,opt:it.opt};else if(c.rk>cur.best.rk){cur.alt.push(cur.best);cur.best=c;cur.opt=it.opt;}else cur.alt.push(c);});
   }catch(e){info.note="lỗi đọc PDF: "+e.message;}}
  if(parsed)Object.keys(CM_LB).forEach(function(k){if(res.cand[k]||String(_v(k)).trim()!==""||!$(k))return;
   res.cand[k]={best:{v:"0",rk:0,src:"Không thấy ghi nhận trong tiền sử/chẩn đoán — chỉ tick nếu đã xác nhận KHÔNG có",file:"",fi:-1,kind:"—"},alt:[],opt:true};});
