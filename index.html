@@ -520,7 +520,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2026-12-21.4";
+var APP_VER="2026-12-21.5";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -597,7 +597,9 @@ function visGet(g,vaso,kg){vaso=String(vaso==null?"":vaso);if(vaso==="0")return 
  var x={};var any=false;VASO_DR.forEach(function(f){x[f]=g(f);if(x[f]!=null)any=true;});if(!any)return null;
  var vp=x.vasop||0;if(vp>0&&!(kg>0))return null;
  var v=(x.dopa||0)+(x.dobu||0)+100*(x.adre||0)+10*(x.milri||0)+(vp>0?10000*vp/kg:0)+100*(x.nora||0);return Math.round(v*10)/10;}
-function applyTLock(){var d=reachDays();[3,7,14,21,28].forEach(function(n){var lock=(d!==null&&d<n);TLOCK[n].forEach(function(c){var e=$(c);if(!e)return;e.disabled=lock||!form2Editable;e.classList.toggle("locked",lock);markField(e);});});try{applyResp();}catch(e){}try{applyMangloc();}catch(e){}}
+/* Cân bằng dịch: khoá các ngày sau ngày ra ICU (ngày > Thời gian từ D0) */
+function applyCBDLock(){var dv=String(_v("tg_icu_d0")).trim(),d=dv===""?null:Number(dv);for(var n=0;n<=7;n++){var lock=d!==null&&!isNaN(d)&&n>d;["nuoctieu","bilandich"].forEach(function(f){var e=$(f+"_d"+n);if(!e)return;e.disabled=lock||!form2Editable;e.classList.toggle("locked",lock);markField(e);});}}
+function applyTLock(){var d=reachDays();[3,7,14,21,28].forEach(function(n){var lock=(d!==null&&d<n);TLOCK[n].forEach(function(c){var e=$(c);if(!e)return;e.disabled=lock||!form2Editable;e.classList.toggle("locked",lock);markField(e);});});try{applyResp();}catch(e){}try{applyMangloc();}catch(e){}try{applyCBDLock();}catch(e){}}
 var SUBROWS=[["lochapphu","mangloc","row_mangloc"],["corti","corti_loai","row_corti_loai"],["corti","corti_lieu","row_corti_lieu"]];
 function applyPeepRow(){var any=DER_TP.some(function(t){return _v("peepcao_"+t)==="1";}),e=$("songaypeep"),r=$("row_songaypeep");if(!e)return;
  if(!any){if(e.value!==""&&form2Editable)e.value="";e.disabled=true;}else e.disabled=!form2Editable;markField(e);if(r)r.style.display=any?"":"none";}
@@ -630,7 +632,7 @@ var DEF_CM="0";
 var DEF_IDS_CM=["tha","dtd","copd","suytim"].concat(["cci_nmct", "cci_mmnb", "cci_mmn", "cci_sstt", "cci_mlk", "cci_loet", "cci_gannhe", "cci_liet", "cci_than", "cci_dtdbc", "cci_u", "cci_bcc", "cci_lympho", "cci_gannang", "cci_dican", "cci_aids"]);
 var DEF_IDS_YT=["ytnc_viemphoi","ytnc_hitsac","ytnc_dapphoi","ytnc_hitkhi","ytnc_duoinuoc","ytnc_socnk","ytnc_dact","ytnc_viemtuy","ytnc_bong","ytnc_ngodoc","ytnc_truyenmau","ytnc_cpb","ytnc_taituoimau","ytnc_hauphau"];
 function applyDefaults(){DEF_IDS_CM.forEach(function(k){var e=$(k);if(e&&e.value==="")e.value=DEF_CM;});DEF_IDS_YT.forEach(function(k){var e=$(k);if(e&&e.value==="")e.value="0";});["benhnenkhac"].forEach(function(k){var bk=$(k);if(bk&&bk.value.trim()==="")bk.value="Không";});calcCCI();}
-function calcDerived(){calcCCI();applyTuvong();var _tvd=_v("ketcuc")==="1"?_v("ngaytuvong"):"";_set("tg_nv",_dd(_v("ngayvaovien"),_v("ngayxuatvien")||_tvd));var _ric=_v("ngayraicu")||_tvd;_set("tg_icu",_dd(_v("ngayvaokhoa"),_ric));_set("tg_icu_d0",_dd(_v("ngay_d0"),_ric));
+function calcDerived(){calcCCI();applyTuvong();var _tvd=_v("ketcuc")==="1"?_v("ngaytuvong"):"";_set("tg_nv",_dd(_v("ngayvaovien"),_v("ngayxuatvien")||_tvd));var _ric=_v("ngayraicu")||_tvd;_set("tg_icu",_dd(_v("ngayvaokhoa"),_ric));_set("tg_icu_d0",_dd(_v("ngay_d0"),_ric));try{applyCBDLock();}catch(e){}
  ["ngayrutnkq","ngaytuvong","ngay_nk_icu","ngay_vap","ngay_socmoi","ngay_akimoi"].forEach(function(c){_set(c+"_n",_dd(_v("ngay_d0"),_v(c)));});
  DER_TP.forEach(function(t){var s=_num("spo2_"+t),f=_fio2(t);_set("sf_"+t,(s>0&&s<=97&&f>0)?String(Math.round(s/f)):"");
   var pa=_num("pao2_"+t);_set("pf_"+t,(pa>0&&f>0)?String(Math.round(pa/f)):"");
