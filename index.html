@@ -38,6 +38,8 @@ section h2{margin:0 0 10px;font-size:14px;padding-left:10px}
 .kcgap{visibility:hidden}
 .fldcb{justify-content:flex-end}.fldcb>.ytcb{font-size:14px;font-weight:400;color:inherit}
 .kcdl,.kctv,.kcrut,.bcd{display:none}
+body.f2view #tab2 .upbtn,body.f2view #tab2 .aicbtn,body.f2view #tab2 .tpfx{opacity:.35;cursor:not-allowed}
+body.f2view #tab2 .ytcb,body.f2view #tab2 .tdcb{cursor:default}
 .bcpair{display:flex;flex-direction:column;gap:6px}.bcd{padding:0 2px}
 .hcgrid>.fld{grid-column:span var(--sp,3)}
 .ytrow{grid-column:1/-1;display:grid;grid-template-columns:190px 1fr;align-items:start;gap:8px 12px;padding:10px 12px;border:1px solid #d6e4f0;border-radius:8px;background:#f7fbff}
@@ -585,7 +587,7 @@ function visGet(g,vaso,kg){vaso=String(vaso==null?"":vaso);if(vaso==="0")return 
  var x={};var any=false;VASO_DR.forEach(function(f){x[f]=g(f);if(x[f]!=null)any=true;});if(!any)return null;
  var vp=x.vasop||0;if(vp>0&&!(kg>0))return null;
  var v=(x.dopa||0)+(x.dobu||0)+100*(x.adre||0)+10*(x.milri||0)+(vp>0?10000*vp/kg:0)+100*(x.nora||0);return Math.round(v*10)/10;}
-function applyTLock(){var d=reachDays();[3,7,14,21,28].forEach(function(n){var lock=(d!==null&&d<n);TLOCK[n].forEach(function(c){var e=$(c);if(!e)return;e.disabled=lock;e.classList.toggle("locked",lock);markField(e);});});try{applyResp();}catch(e){}try{applyMangloc();}catch(e){}}
+function applyTLock(){var d=reachDays();[3,7,14,21,28].forEach(function(n){var lock=(d!==null&&d<n);TLOCK[n].forEach(function(c){var e=$(c);if(!e)return;e.disabled=lock||!form2Editable;e.classList.toggle("locked",lock);markField(e);});});try{applyResp();}catch(e){}try{applyMangloc();}catch(e){}}
 var SUBROWS=[["lochapphu","mangloc","row_mangloc"],["corti","corti_loai","row_corti_loai"],["corti","corti_lieu","row_corti_lieu"]];
 function applyPeepRow(){var any=DER_TP.some(function(t){return _v("peepcao_"+t)==="1";}),e=$("songaypeep"),r=$("row_songaypeep");if(!e)return;
  if(!any){if(e.value!==""&&form2Editable)e.value="";e.disabled=true;}else e.disabled=!form2Editable;markField(e);if(r)r.style.display=any?"":"none";}
@@ -665,7 +667,7 @@ function calcBMI(){const c=parseFloat($("cannang").value),h=parseFloat($("chieuc
 ["cannang","chieucao"].forEach(id=>$(id)&&$(id).addEventListener("input",calcBMI));
 function collect(){try{txFillZero();bcFillZero();}catch(e){}calcDerived();calcScoresForm();const o={};ORDER.forEach(c=>{const e=$(c);o[c]=e?e.value:"";});calcBMI();o["bmi"]=$("bmi").value;var sr={};Object.keys(curSrc).forEach(function(k){if(curSrc[k]&&String(o[k]==null?"":o[k]).trim()!=="")sr[k]=curSrc[k];});o._src=sr;return o;}
 var form2Editable=true;
-function setForm2Editable(on){form2Editable=on;ORDER.forEach(function(c){if(c==="bmi")return;var e=$(c);if(e)e.disabled=!on;});if(on){applyTLock();}markAll();}
+function setForm2Editable(on){form2Editable=on;document.body.classList.toggle("f2view",!on);ORDER.forEach(function(c){if(c==="bmi")return;var e=$(c);if(e)e.disabled=!on;});if(on){applyTLock();}markAll();}
 function fillForm(o){clearAutofill();curSrc=Object.assign({},(o&&o._src)||{});ORDER.forEach(c=>{const e=$(c);if(e)e.value=(o[c]!==undefined&&o[c]!==null)?(TIMEF.has(c)?toHM(o[c]):o[c]):"";});applyDefaults();calcBMI();calcDerived();markAll();applyTLock();}
 function clearAll(){clearAutofill();ORDER.forEach(c=>{const e=$(c);if(e&&!e.readOnly)e.value="";});$("bmi").value="";var _nn=$("ngaynhap");if(_nn)_nn.value=todayISO();applyDefaults();calcDerived();markAll();}
 function label(o,i){var st=(o.stt!==undefined&&o.stt!=="")?String(o.stt).padStart(3,"0"):null;var nm=o.hoten||"";return st?(st+(nm?" · "+nm:"")):(nm||("Bản ghi #"+(i+1)));}
@@ -891,7 +893,7 @@ function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve(true);if(window._
 function _fold(s){return nfc(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/\s+/g," ").trim().toUpperCase();}
 function _lbl(id){var e=$(id);if(!e)return id;var tr=e.closest("tr"),th=tr&&tr.querySelector("th.rowh");if(th)return th.textContent;var l=document.querySelector('label[for="'+id+'"]');return l?l.textContent:id;}
 function _shown(id,v){var e=$(id);if(e&&e.tagName==="SELECT"){var o=Array.from(e.options).find(function(x){return x.value===String(v);});return o?o.text:v;}return v;}
-function pickTP(tp){if(editIdx===null||!records[editIdx]){if(!_formHasData()){toast("Hãy mở bệnh nhân ở danh sách bên trái bằng ✏️, hoặc nhập Họ tên bệnh nhân mới trước khi thêm file");return;}if(!form2Editable)setForm2Editable(true);_tpPick=tp;var f0=$("tpfile");f0.value="";f0.click();return;}
+function pickTP(tp){if(!form2Editable){toast("Đang ở chế độ xem — bấm ✏️ để sửa bệnh nhân này trước");return;}if(editIdx===null||!records[editIdx]){if(!_formHasData()){toast("Hãy mở bệnh nhân ở danh sách bên trái bằng ✏️, hoặc nhập Họ tên bệnh nhân mới trước khi thêm file");return;}if(!form2Editable)setForm2Editable(true);_tpPick=tp;var f0=$("tpfile");f0.value="";f0.click();return;}
  if(!form2Editable){setForm2Editable(true);$("who").textContent="Đang sửa: "+label(records[editIdx],editIdx);}
  _tpPick=tp;var f=$("tpfile");f.value="";f.click();}
 function _formHasData(){return ORDER.some(function(c){if(c==="bmi"||c==="cci"||c==="stt"||c==="ngaynhap")return false;if(typeof DEF_IDS_CM!=="undefined"&&(DEF_IDS_CM.indexOf(c)>=0||DEF_IDS_YT.indexOf(c)>=0||c==="benhnenkhac"))return false;var e=$(c);return e&&!e.readOnly&&String(e.value).trim()!=="";});}
@@ -970,7 +972,7 @@ async function renderTPFiles(){var tok=++_tpTok,L={hc:{}},hasDir=false;TPS.forEa
   {var x=document.createElement("span");x.className="tpfx";x.textContent="✕";x.title="Xoá file và các ô số liệu lấy từ file này";x.onclick=function(ev){ev.stopPropagation();delTPFile(t,n);};d.appendChild(x);}
   box.appendChild(d);});});}
 async function openTPFile(n){if(cloudFilesOn())return cloudOpen(n);try{var dh=await ptDirHandle(true);if(!dh){toast("Chưa đăng nhập nên chưa mở được file trên máy chủ");return;}var f=await (await dh.getFileHandle(n)).getFile();var u=URL.createObjectURL(f);window.open(u,"_blank");setTimeout(function(){URL.revokeObjectURL(u);},60000);}catch(e){toast("Không mở được "+n+": "+e.message);}}
-async function delTPFile(t,n){
+async function delTPFile(t,n){if(!form2Editable){toast("Đang ở chế độ xem — bấm ✏️ để sửa bệnh nhân này trước");return;}
  var dh=null;try{if(!cloudFilesOn())dh=await ptDirHandle(true);}catch(e){}
  var ids=ORDER.filter(function(id){return curSrc[id]===n;});
  var lst=ids.slice(0,25).map(function(id){return "  • "+_lbl(id)+" "+(id.match(/_(d\d+)$/)||["",""])[1].toUpperCase()+" = "+_shown(id,_v(id));}).join("\n")+(ids.length>25?"\n  …":"");
@@ -1636,7 +1638,7 @@ var _aicReq={};
 function aicCollect(t){var v={},miss=[];AIC_MAP.forEach(function(m){var x;if(m[0]==="vaso"){var s=_v("vaso_"+t);x=s===""?null:(s==="1"?1:0);}else{x=_num(m[1]+"_"+t);if(isNaN(x))x=null;}
  if(x!==null){if(m[0]==="alb")x=Math.round(x/10*100)/100;else if(m[0]==="wbc")x=Math.round(x*1000);else if(m[0]==="hct"&&x>0&&x<=1)x=Math.round(x*1000)/10;}
  if(x===null)miss.push(m[2]);v[m[0]]=x;});return {v:v,miss:miss};}
-function aicGo(t){if(editIdx===null||!records[editIdx]){toast("Hãy mở bệnh nhân ở danh sách bên trái bằng ✏️ trước");return;}
+function aicGo(t){if(!form2Editable){toast("Đang ở chế độ xem — bấm ✏️ để sửa bệnh nhân này trước");return;}if(editIdx===null||!records[editIdx]){toast("Hãy mở bệnh nhân ở danh sách bên trái bằng ✏️ trước");return;}
  if(!form2Editable){setForm2Editable(true);$("who").textContent="Đang sửa: "+label(records[editIdx],editIdx);}
  var pe=$("aiprob_"+t);if(!pe||pe.disabled){toast("Thời điểm "+t.toUpperCase()+" đang bị khoá (bệnh nhân đã ra viện trước mốc này)");return;}
  var c=aicCollect(t),stt=String(sttKey(records[editIdx])||_v("stt")||"").padStart(3,"0");
