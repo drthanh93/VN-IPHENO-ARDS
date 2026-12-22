@@ -26,6 +26,10 @@ button:hover{filter:brightness(1.07)}
 .plist{list-style:none;margin:0;padding:0}
 .plist li{padding:8px 12px;border-bottom:1px solid #f0f2f5;display:flex;gap:6px;align-items:center;cursor:pointer}
 .plist li:hover{background:#f4f8ff} .plist li.active{background:#e8f0fe}
+#plist li.full,#plist li.full:hover,#plist li.full.active{background:#e6f5ec}
+#plist li.notfull,#plist li.notfull:hover,#plist li.notfull.active{background:#fdecec}
+#plist li.full:hover,#plist li.notfull:hover{filter:brightness(.97)}
+#plist li.active{box-shadow:inset 4px 0 0 #1F4E79;font-weight:600}
 .plist .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plist .del{color:#c0392b;font-weight:700;cursor:pointer;padding:0 4px}
 .plist .edt{cursor:pointer;padding:0 3px;font-size:12px;opacity:.75}
@@ -521,7 +525,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2026-12-21.7";
+var APP_VER="2026-12-22.1";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -678,16 +682,21 @@ function calcScoresForm(){if(typeof sofaModel!=="function"||typeof apacheModel!=
 DER_RO.forEach(function(id){var e=$(id);if(!e)return;e.classList.add("ro");if(e.tagName==="INPUT")e.readOnly=true;else e.tabIndex=-1;e.title=(e.title?e.title+" — ":"")+"Tự động tính";});
 function calcBMI(){const c=parseFloat($("cannang").value),h=parseFloat($("chieucao").value);$("bmi").value=(c>0&&h>0)?(c/(h*h)).toFixed(1):"";}
 ["cannang","chieucao"].forEach(id=>$(id)&&$(id).addEventListener("input",calcBMI));
-function collect(){try{txFillZero();bcFillZero();}catch(e){}calcDerived();calcScoresForm();const o={};ORDER.forEach(c=>{const e=$(c);o[c]=e?e.value:"";});calcBMI();o["bmi"]=$("bmi").value;var sr={};Object.keys(curSrc).forEach(function(k){if(curSrc[k]&&String(o[k]==null?"":o[k]).trim()!=="")sr[k]=curSrc[k];});o._src=sr;return o;}
+/* Ô đỏ = ô đang hiện, chưa điền, không khoá (markField gắn class empty). Bệnh nhân không còn ô đỏ → tô xanh lá ở danh sách */
+function _isRed(e){if(!e||!e.classList.contains("empty"))return false;var s=(e.tagName==="SELECT"&&document.querySelector('input[data-yt="'+e.id+'"]'))||e;for(var x=s;x&&x.id!=="tab2"&&x!==document.body;x=x.parentElement){if(x.style&&x.style.display==="none")return false;}return true;}
+function formMissing(){return ORDER.filter(function(c){return _isRed($(c));});}
+function _fullStat(){markAll();var m=formMissing().length;return {full:m?0:1,miss:m};}
+function collect(){try{txFillZero();bcFillZero();}catch(e){}calcDerived();calcScoresForm();const o={};ORDER.forEach(c=>{const e=$(c);o[c]=e?e.value:"";});try{var _fs=_fullStat();o._full=_fs.full;o._miss=_fs.miss;}catch(e){}calcBMI();o["bmi"]=$("bmi").value;var sr={};Object.keys(curSrc).forEach(function(k){if(curSrc[k]&&String(o[k]==null?"":o[k]).trim()!=="")sr[k]=curSrc[k];});o._src=sr;return o;}
 var form2Editable=true;
-function setForm2Editable(on){form2Editable=on;document.body.classList.toggle("f2view",!on);ORDER.forEach(function(c){if(c==="bmi")return;var e=$(c);if(e)e.disabled=!on;});if(on){applyTLock();}markAll();}
+function _refreshFull(){if(editIdx===null||!records[editIdx])return;try{var r=records[editIdx],f=_fullStat();if(r._full!==f.full||r._miss!==f.miss){r._full=f.full;r._miss=f.miss;localStorage.setItem(KEY,JSON.stringify(records));var li=$("plist")&&$("plist").children[editIdx];if(li){li.classList.toggle("full",f.full===1);li.classList.toggle("notfull",f.full!==1);li.title=f.full?"Đã điền đủ tất cả các ô":("Còn "+f.miss+" ô chưa điền (ô đỏ)");}}}catch(e){}}
+function setForm2Editable(on){form2Editable=on;document.body.classList.toggle("f2view",!on);ORDER.forEach(function(c){if(c==="bmi")return;var e=$(c);if(e)e.disabled=!on;});if(on){applyTLock();}markAll();_refreshFull();}
 function fillForm(o){clearAutofill();curSrc=Object.assign({},(o&&o._src)||{});ORDER.forEach(c=>{const e=$(c);if(e)e.value=(o[c]!==undefined&&o[c]!==null)?(TIMEF.has(c)?toHM(o[c]):o[c]):"";});applyDefaults();calcBMI();calcDerived();markAll();applyTLock();}
 function clearAll(){clearAutofill();ORDER.forEach(c=>{const e=$(c);if(e&&!e.readOnly)e.value="";});$("bmi").value="";var _nn=$("ngaynhap");if(_nn)_nn.value=todayISO();applyDefaults();calcDerived();markAll();}
 function label(o,i){var st=(o.stt!==undefined&&o.stt!=="")?String(o.stt).padStart(3,"0"):null;var nm=o.hoten||"";return st?(st+(nm?" · "+nm:"")):(nm||("Bản ghi #"+(i+1)));}
 function nextStt(){var m=0;records.forEach(function(r){var v=parseInt(r.stt,10);if(!isNaN(v)&&v>m)m=v;});return m+1;}
 function persistLocal(){localStorage.setItem(KEY,JSON.stringify(records));}
 function renderList(){const ul=$("plist");ul.innerHTML="";$("cnt").textContent=records.length;
-  records.forEach((o,i)=>{const li=document.createElement("li");if(i===editIdx)li.className="active";
+  records.forEach((o,i)=>{const li=document.createElement("li");li.className=(o._full==1?"full":"notfull")+(i===editIdx?" active":"");li.title=o._full==1?"Đã điền đủ tất cả các ô":(o._miss!=null?("Còn "+o._miss+" ô chưa điền (ô đỏ)"):"Chưa điền đủ (mở bệnh nhân để kiểm tra)");
     li.innerHTML='<span class="nm"></span><span class="edt" title="Sửa">✏️</span><span class="sav'+((i===editIdx&&form2Editable)?' on':'')+'" title="Lưu bệnh nhân này (Cmd/Ctrl+S)">💾</span><span class="del" title="Xoá">✕</span>';
     li.querySelector(".nm").textContent=(label(o,i)||"(trống)");
     li.querySelector(".edt").onclick=(ev)=>{ev.stopPropagation();editIdx=i;fillForm(o);setForm2Editable(true);$("who").textContent="Đang sửa: "+(label(o,i)||"(trống)");renderList();window.scrollTo(0,0);};
