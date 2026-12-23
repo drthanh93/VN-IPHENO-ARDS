@@ -30,6 +30,8 @@ button:hover{filter:brightness(1.07)}
 #plist li.notfull,#plist li.notfull:hover,#plist li.notfull.active{background:#fdecec}
 #plist li.full:hover,#plist li.notfull:hover{filter:brightness(.97)}
 #plist li.active{box-shadow:inset 4px 0 0 #1F4E79;font-weight:600}
+#plist .warn8{color:#c0392b;font-weight:700;margin-right:2px;flex:0 0 auto}
+.il8warn{margin:0 0 6px;padding:6px 10px;background:#fff4e5;border:1px solid #f0a030;border-radius:6px;color:#8a4b00;font-size:12.5px}
 .plist .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plist .del{color:#c0392b;font-weight:700;cursor:pointer;padding:0 4px}
 .plist .edt{cursor:pointer;padding:0 3px;font-size:12px;opacity:.75}
@@ -339,7 +341,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
    <p class="note" style="padding:10px 0 0">Ca ĐỦ tiêu chuẩn được đếm và chuyển sang tab Nhập mẫu để nhập dữ liệu. Ca KHÔNG đủ chỉ đếm vào Thống kê. Phần sàng lọc này <b>không lưu vào file Excel</b>.</p>
    </section></div></div>
   </div>
-  <div id="tab2" class="pane active"><div class="row"><aside class="side"><h3>Danh sách bệnh nhân (<span id="cnt">0</span>)</h3><ul class="plist" id="plist"></ul></aside><div class="col1"><div class="srcleg"><span><i style="background:#fdecec;border-color:#e74c3c"></i>Chưa nhập</span><span><i style="background:#e2f4e8;border-color:#2e8b57"></i>Lấy từ file (📎)</span><span><i style="background:#fdebd3;border-color:#e67e22"></i>Nhập / sửa tay</span><span><i style="background:#eef1f4;border-color:#cfd8e3"></i>Tự tính / không nhập được</span></div><section><h2 style="border-left:6px solid #1F4E79"><span style="color:#1F4E79">HÀNH CHÍNH &amp; BỆNH LÝ NỀN</span></h2>
+  <div id="tab2" class="pane active"><div class="row"><aside class="side"><h3>Danh sách bệnh nhân (<span id="cnt">0</span>)</h3><div id="il8warn" class="il8warn" style="display:none"></div><ul class="plist" id="plist"></ul></aside><div class="col1"><div class="srcleg"><span><i style="background:#fdecec;border-color:#e74c3c"></i>Chưa nhập</span><span><i style="background:#e2f4e8;border-color:#2e8b57"></i>Lấy từ file (📎)</span><span><i style="background:#fdebd3;border-color:#e67e22"></i>Nhập / sửa tay</span><span><i style="background:#eef1f4;border-color:#cfd8e3"></i>Tự tính / không nhập được</span></div><section><h2 style="border-left:6px solid #1F4E79"><span style="color:#1F4E79">HÀNH CHÍNH &amp; BỆNH LÝ NỀN</span></h2>
 <div class="hcbar"><button class="upbtn" title="Thêm file hành chính (PDF: Tóm tắt khám bệnh, Giấy ra viện…): tự đọc và điền mục Hành chính &amp; Bệnh lý nền, đồng thời lưu file gốc lên máy chủ (giữ nguyên tên file)" onclick="pickTP('hc')">📎 File</button><div class="tpfiles hcfiles" id="tpf_hc"></div></div>
 <div class="grid hcgrid">
 <div class="fld" style="--sp:2"><label for="ngaynhap" title="Ngày nhập bệnh nhân vào phần mềm (tự điền ngày hôm nay khi thêm mới); dùng để sắp xếp STT khi nhập Excel">Ngày nhập</label><input id="ngaynhap" type="date" title="Ngày nhập bệnh nhân vào phần mềm (tự điền khi thêm mới)"></div>
@@ -525,7 +527,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2026-12-22.1";
+var APP_VER="2026-12-23.1";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -692,13 +694,19 @@ function _refreshFull(){if(editIdx===null||!records[editIdx])return;try{var r=re
 function setForm2Editable(on){form2Editable=on;document.body.classList.toggle("f2view",!on);ORDER.forEach(function(c){if(c==="bmi")return;var e=$(c);if(e)e.disabled=!on;});if(on){applyTLock();}markAll();_refreshFull();}
 function fillForm(o){clearAutofill();curSrc=Object.assign({},(o&&o._src)||{});ORDER.forEach(c=>{const e=$(c);if(e)e.value=(o[c]!==undefined&&o[c]!==null)?(TIMEF.has(c)?toHM(o[c]):o[c]):"";});applyDefaults();calcBMI();calcDerived();markAll();applyTLock();}
 function clearAll(){clearAutofill();ORDER.forEach(c=>{const e=$(c);if(e&&!e.readOnly)e.value="";});$("bmi").value="";var _nn=$("ngaynhap");if(_nn)_nn.value=todayISO();applyDefaults();calcDerived();markAll();}
+/* IL-8: quá 5 tháng kể từ Ngày D0 mà còn thời điểm D0/D3/D7 chưa có kết quả → ⚠ (mẫu −20°C chỉ bảo quản ≤ 6 tháng). Thời điểm sau ngày xuất viện/tử vong không tính */
+function _pd(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||""));return m?new Date(+m[1],+m[2]-1,+m[3]):null;}
+function il8Warn(r){var d0=_pd(r.ngay_d0||r.ngayvaokhoa);if(!d0)return null;var lim=new Date(d0.getFullYear(),d0.getMonth()+5,d0.getDate());var t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());if(t<=lim)return null;
+ var end=_pd(r.ngayxuatvien||(String(r.ketcuc)==="1"?r.ngaytuvong:"")),reach=end?Math.round((end-d0)/86400000):null;
+ var miss=[0,3,7].filter(function(n){return (reach===null||reach>=n)&&String(r["il8_d"+n]==null?"":r["il8_d"+n]).trim()==="";}).map(function(n){return "D"+n;});
+ return miss.length?{miss:miss,days:Math.round((t-d0)/86400000)}:null;}
 function label(o,i){var st=(o.stt!==undefined&&o.stt!=="")?String(o.stt).padStart(3,"0"):null;var nm=o.hoten||"";return st?(st+(nm?" · "+nm:"")):(nm||("Bản ghi #"+(i+1)));}
 function nextStt(){var m=0;records.forEach(function(r){var v=parseInt(r.stt,10);if(!isNaN(v)&&v>m)m=v;});return m+1;}
 function persistLocal(){localStorage.setItem(KEY,JSON.stringify(records));}
-function renderList(){const ul=$("plist");ul.innerHTML="";$("cnt").textContent=records.length;
+function renderList(){const ul=$("plist");ul.innerHTML="";$("cnt").textContent=records.length;try{var _wn=records.filter(function(r){return il8Warn(r);}).length,_wb=$("il8warn");if(_wb){_wb.style.display=_wn?"":"none";_wb.textContent="⚠ "+_wn+" bệnh nhân quá 5 tháng từ D0 chưa có kết quả IL-8";}}catch(e){}
   records.forEach((o,i)=>{const li=document.createElement("li");li.className=(o._full==1?"full":"notfull")+(i===editIdx?" active":"");li.title=o._full==1?"Đã điền đủ tất cả các ô":(o._miss!=null?("Còn "+o._miss+" ô chưa điền (ô đỏ)"):"Chưa điền đủ (mở bệnh nhân để kiểm tra)");
     li.innerHTML='<span class="nm"></span><span class="edt" title="Sửa">✏️</span><span class="sav'+((i===editIdx&&form2Editable)?' on':'')+'" title="Lưu bệnh nhân này (Cmd/Ctrl+S)">💾</span><span class="del" title="Xoá">✕</span>';
-    li.querySelector(".nm").textContent=(label(o,i)||"(trống)");
+    li.querySelector(".nm").textContent=(label(o,i)||"(trống)");var _w8=il8Warn(o);if(_w8){var _ws=document.createElement("span");_ws.className="warn8";_ws.textContent="⚠";li.insertBefore(_ws,li.firstChild);li.title="⚠ Quá 5 tháng từ D0 ("+_w8.days+" ngày) chưa có kết quả IL-8: "+_w8.miss.join(", ")+"\n"+li.title;}
     li.querySelector(".edt").onclick=(ev)=>{ev.stopPropagation();editIdx=i;fillForm(o);setForm2Editable(true);$("who").textContent="Đang sửa: "+(label(o,i)||"(trống)");renderList();window.scrollTo(0,0);};
     li.querySelector(".sav").onclick=(ev)=>{ev.stopPropagation();if(i!==editIdx){toast("Bệnh nhân này chưa được mở — bấm ✏️ để mở và sửa trước");return;}if(!form2Editable){toast("Không có thay đổi để lưu (đang ở chế độ xem)");return;}saveRec();};
     li.querySelector(".nm").onclick=()=>{editIdx=i;fillForm(o);setForm2Editable(false);$("who").textContent="Xem: "+(label(o,i)||"(trống)")+" — bấm ✏️ để sửa";renderList();window.scrollTo(0,0);};
