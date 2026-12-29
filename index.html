@@ -534,7 +534,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2026-12-29.3";
+var APP_VER="2026-12-29.4";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -882,8 +882,8 @@ async function connectDir(pickNew){dirHandle=null;return; /* đã bỏ: file lư
 }
 
 /* ---------- Đọc PDF phiếu xét nghiệm Chợ Rẫy → điền ô nhập liệu ---------- */
-async function pdfLines(buf){const pdf=await pdfjsLib.getDocument({data:buf}).promise;const out=[];out.pages=[];
- for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p);const tc=await pg.getTextContent();const rows=[];
+async function pdfLines(buf){const pdf=await pdfjsLib.getDocument({data:buf}).promise;const out=[];out.pages=[];out.raws=[];
+ for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p);const tc=await pg.getTextContent();const rows=[];out.raws.push({w:pg.view[2]-pg.view[0],items:tc.items.filter(function(i){return i.str&&i.str.trim();}).map(function(i){return {x:i.transform[4],y:i.transform[5],w:i.width,s:i.str};})});
   tc.items.forEach(function(it){if(!it.str||!it.str.trim())return;var x=it.transform[4],y=it.transform[5];var r=null;for(var i=0;i<rows.length;i++){if(Math.abs(rows[i].y-y)<2.5){r=rows[i];break;}}if(!r){r={y:y,it:[]};rows.push(r);}r.it.push({x:x,w:it.width,s:it.str});});
   rows.sort(function(a,b){return b.y-a.y;});var pl=[];
   rows.forEach(function(r){r.it.sort(function(a,b){return a.x-b.x;});var s="",end=null;r.it.forEach(function(i){if(end!==null){var g=i.x-end;s+=g>4?"  ":(g>0.8?" ":"");}s+=i.s;end=i.x+i.w;});var ln=s.replace(/\u00a0/g," ").normalize("NFC");out.push(ln);pl.push(ln);});out.pages.push(pl);}
@@ -943,13 +943,148 @@ function parsePdfText(lines,kind){var res={kind:kind,name:"",when:"",items:[],ra
  if(res._vc&&res._vt&&!seen.vt)res.items.push({f:"vt",v:String(res._vt),rk:3,src:"VT/PS "+res._vt+" (mode VC)"});
  return res;}
 
+/* ---------- Phiếu theo dõi điều trị (MS 36/BV-02): bảng 3 cột Thời gian | Diễn biến bệnh | Chỉ định ----------
+   Đọc từng lần khám rồi lấy giá trị XẤU NHẤT theo luận án (mạch, nhịp thở, nhiệt độ: cao nhất; HATT, HATB: thấp nhất…).
+   Xét nghiệm chép tay trong phiếu này có hạng thấp nhất (rk 0): có phiếu xét nghiệm chính thức thì lấy phiếu chính thức. */
+var _LB="(?:^|[^A-Za-zÀ-ỹ0-9])",_NR="(\\d+(?:[.,]\\d+)?)(?:\\s*(?:-|–|—|->|đến)\\s*(\\d+(?:[.,]\\d+)?))?";
+function _nf(s){return parseFloat(String(s).replace(",","."));}
+function _lsGroup(it){var rows=[];it.forEach(function(i){var r=rows.find(function(q){return Math.abs(q.y-i.y)<2.5;});if(!r){r={y:i.y,it:[]};rows.push(r);}r.it.push(i);});
+ rows.sort(function(a,b){return b.y-a.y;});return rows.map(function(r){r.it.sort(function(a,b){return a.x-b.x;});var s="",end=null;r.it.forEach(function(i){if(end!==null&&i.x-end>0.8)s+=" ";s+=i.s;end=i.x+i.w;});return {y:r.y,t:s.replace(/\u00a0/g," ").normalize("NFC").replace(/\s+/g," ").trim()};});}
+function lsEntries(raws){var es=[],cur=null;
+ raws.forEach(function(pg){var W=pg.w||596,c1=W*0.107,c2=W*0.46,its=pg.items,hd=function(rx){var h=its.filter(function(i){return rx.test(i.s.replace(/\s+/g," ").trim());})[0];return h?h.x+h.w/2:0;},
+   hC=hd(/^CHỈ ĐỊNH$/),hD=hd(/^DIỄN BIẾN BỆNH$/);
+  /* tiêu đề cột nằm giữa cột, lề phải bảng ở 97% khổ giấy → suy ra vạch chia cột (mỗi phiếu kéo rộng hẹp khác nhau) */
+  if(hC&&2*hC-W*0.97>W*0.25)c2=2*hC-W*0.97;if(hD&&hC){var a1=2*hD-c2;if(a1>W*0.07&&a1<W*0.2)c1=a1;}var gian=its.filter(function(i){return /^GIAN$/.test(i.s.trim())&&i.x<c1;})[0],top=gian?gian.y-3:1e9;
+  its=its.filter(function(i){return i.y<top&&!/^ISOFH\b/.test(i.s.trim());});
+  var foot=pg.items.filter(function(i){return /^ISOFH\b/.test(i.s.trim());})[0];if(foot)its=its.filter(function(i){return Math.abs(i.y-foot.y)>2.5;});
+  var L=_lsGroup(its.filter(function(i){return i.x<c1;})),D=_lsGroup(its.filter(function(i){return i.x>=c1&&i.x<c2;})),C=_lsGroup(its.filter(function(i){return i.x>=c2;}));
+  var marks=[];L.forEach(function(r){if(/^(Thứ|Chủ|CN)/i.test(r.t))marks.push({y:r.y,d:null,h:""});var m=r.t.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);if(m&&(!marks.length||marks[marks.length-1].d))marks.push({y:r.y,d:null,h:""});
+   var k=marks[marks.length-1];if(!k)return;if(m)k.d=[+m[1],+m[2],m[3]?+m[3]:0];m=r.t.match(/(\d{1,2})[:h](\d{2})/);if(m)k.h=m[1].padStart(2,"0")+":"+m[2];});
+  function put(rows,f){rows.forEach(function(r){var k=null;marks.forEach(function(x){if(r.y<=x.y+3)k=x;});var e=k?(k.e||(k.e={d:k.d,h:k.h,D:[],C:[]})):cur;if(e)e[f].push(r.t);});}
+  marks.forEach(function(k){k.e={d:k.d,h:k.h,D:[],C:[]};});put(D,"D");put(C,"C");marks.forEach(function(k){es.push(k.e);cur=k.e;});});
+ es.forEach(function(e){if(!e.d)return;var y=e.d[2];if(!y){var s=e.C.concat(e.D).join("\n").match(/Ngày ký số[^\n]*?(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(s){y=+s[3];if(e.d[1]===12&&+s[2]===1)y--;}e.y=y;}else e.y=y;});
+ var ys=es.map(function(e){return e.y;}).filter(Boolean);es.forEach(function(e){if(e.d&&!e.y&&ys.length)e.y=ys[0];e.date=(e.d&&e.y)?_dmy(e.d[0],e.d[1],e.y):"";});return es;}
+var LS_DRUG=[["nora","(?:Nor[- ]?adr[eé]nalin[e]?|Nor[- ]?epinephrin[e]?|Levophed|Nora?d?)"],["adre","(?:Adr[eé]nalin[e]?|Epinephrin[e]?)"],["dobu","(?:Dobutamin[e]?|Dobu)"],["vasop","(?:Vasopressin[e]?)"],["milri","(?:Milrinon[e]?)"]];
+/* cv(v, đơn vị) trả null = không điền; cs = phân biệt hoa thường; need = thiếu đơn vị thì để sếp tự tick */
+var LS_LAB=[
+ {f:"hct",re:"HCT",w:"min",cv:function(v){return v>5&&v<75?v:null;}},
+ {f:"wbc",re:"(?:WBC|BC|Bạch cầu)",cs:1,w:"max",cv:function(v){return v<500?v:null;}},
+ {f:"plt",re:"(?:PLT|TC|Tiểu cầu)",cs:1,w:"min",cv:function(v){return v<3000?v:null;}},
+ {f:"lym",re:"LYM ?#",w:"min"},
+ {f:"na",re:"Na(?: ?\\+)?",cs:1,w:"min",cv:function(v){return v>=90&&v<=200?v:null;}},
+ {f:"k",re:"K(?: ?\\+)?",cs:1,w:"one",cv:function(v){return v>=1&&v<=10?v:null;}},
+ {f:"cl",re:"Cl(?: ?-(?!\\s*\\d))?",cs:1,w:"one",cv:function(v){return v>=60&&v<=160?v:null;}},
+ {f:"crp",re:"CRP(?:[ -]?hs)?",w:"max",cv:function(v,u){return u==="mg/dl"?+(v*10).toFixed(1):v;}},
+ {f:"pct",re:"(?:PCT|Pro-?calcitonin)",w:"max"},
+ {f:"lactate",re:"(?:Lact?at[e]?(?: máu)?|cLac)",w:"max",cv:function(v,u){return u==="mg/dl"?+(v/9.008).toFixed(2):v;},need:/mmol|mg\/dl/},
+ {f:"bun",re:"B\\.?U\\.?N\\.?",w:"max",cv:function(v,u){return !u||u==="mg/dl"?v:null;}},
+ {f:"cre",re:"(?:Creatinin[e]?|Creat?|Cr)",w:"max",cv:function(v,u){return /mol/.test(u)||(!u&&v>=30)?+(v/88.4).toFixed(2):v;}},
+ {f:"biltp",re:"Bili(?:rubin)?(?: ?-? ?(?:Total|TP|toàn phần))",w:"max",cv:function(v,u){return /mol/.test(u)?+(v/17.1).toFixed(2):v;}},
+ {f:"ast",re:"(?:AST(?: ?\\(SGOT\\))?|S?GOT)",w:"max"},
+ {f:"alb",re:"Albumin(?: máu)?",w:"min",cv:function(v,u){return u==="g/dl"||(!u&&v<7)?+(v*10).toFixed(1):(v>=7&&v<70?v:null);}},
+ {f:"glucose",re:"(?:Glucose|Đường huyết|ĐH|ĐHMM|ĐMMM)",w:"min",cv:function(v,u){return u==="mg/dl"||(!u&&v>40)?v:(u==="mmol/l"?Math.round(v*18.016):null);}},
+ {f:"fib",re:"(?:FIB|Fibrinogen)",w:"min",cv:function(v,u){return u==="g/l"||(!u&&v<20)?Math.round(v*100):(v>=50?v:null);}},
+ {f:"aptt",re:"APTT",w:"max"},{f:"inr",re:"INR",w:"max"},
+ {f:"ddimer",re:"D-? ?dimer",w:"max",cv:function(v,u){return /^(µg|μg|ng|ngfeu)\/(l|ml)$/.test(u)&&!/^(µg|μg)\/ml$/.test(u)?+(v/1000).toFixed(3):v;},need:/\//},
+ {f:"ph",re:"pH",cs:1,w:"min",cv:function(v){return v>=6.5&&v<=8?v:null;}},
+ {f:"paco2",re:"Pa?C[O0][2₂]",w:"max"},{f:"pao2",re:"Pa?[O0][2₂]",w:"min"},
+ {f:"hco3",re:"c?HCO3(?: ?-(?!\\d))?",w:"min",cv:function(v){return v>1&&v<70?v:null;}},
+ {f:"ca",re:"(?:i ?Ca|Ca ?(?:2\\+|\\+\\+|ion hóa)|Ca)",cs:1,w:"one",cv:function(v){return v>0.3&&v<2.5?v:null;},gas:1}];
+/* gom các giá trị của 1 ô: max/min theo luận án; "one" = luận án không cho lấy cao/thấp, nhiều số khác nhau thì để sếp chọn */
+function _lsPick(a,w){var s=a.slice();if(w==="max")s.sort(function(p,q){return q.v-p.v;});else if(w==="min")s.sort(function(p,q){return p.v-q.v;});
+ s.sort(function(p,q){return (p.opt?1:0)-(q.opt?1:0);});var b=s[0],seen={};seen[b.v]=1;var alt=s.slice(1).filter(function(x){if(seen[x.v])return false;seen[x.v]=1;return true;});
+ if(w==="one"&&alt.length)b.opt=true;return {b:b,alt:alt};}
+function parseLS(raws,expDate){var es=lsEntries(raws),out={items:[],raw:[],when:"",n:es.length},C={};
+ if(!es.length)return out;var use=es;
+ if(expDate){var best=null;es.forEach(function(e){if(!e.date)return;var q=Math.abs(new Date(e.date)-new Date(expDate));if(best===null||q<best.q)best={q:q,d:e.date};});if(best)use=es.filter(function(e){return e.date===best.d;});}
+ else{var d0=es[0].date;use=es.filter(function(e){return e.date===d0;});}
+ if(use.length<es.length){var sk={};es.forEach(function(e){if(use.indexOf(e)<0)sk[e.date?e.date.slice(8)+"/"+e.date.slice(5,7):"không rõ ngày"]=1;});out.raw.push("bỏ qua lần khám ngày "+Object.keys(sk).join(", "));}
+ if(!use.length)return out;if(use[0].date)out.when=use[0].date+(use[0].h?" "+use[0].h:"");
+ function add(f,v,src,e,o){o=o||{};(C[f]=C[f]||[]).push({v:v,src:(e.h?e.h+" ":"")+src.replace(/\s+/g," ").trim(),opt:!!o.opt,rk:o.rk===undefined?2:o.rk});}
+ use.forEach(function(e){
+  /* bỏ đoạn tường trình phẫu thuật, tiền sử, chẩn đoán: số trong đó không phải sinh hiệu hiện tại */
+  var sec="",keep=[],lab=[],labDay=null;e.D.forEach(function(t){
+   if(/TƯỜNG TRÌNH/i.test(t))sec="x";else if(/^\W*(?:TIỀN (?:SỬ|CĂN)|BỆNH SỬ)/i.test(t))sec="ts";else if(/^Chẩn đoán/i.test(t))sec="x";else if(/CẬN LÂM SÀNG|^\W*(?:CLS|XN|KMĐM|Xét nghiệm|Khí máu)(?![A-Za-zÀ-ỹ])/i.test(t))sec="lab";else if(/DIỄN BIẾN|KẾ HOẠCH|VẤN ĐỀ|^-{3,}/i.test(t))sec="";
+   else if(sec==="ts"&&/^\W*(?:Hiện tại|Hiện|Khám|Sinh hiệu|Mạch|M ?[:\d]|HA(?![A-Za-zÀ-ỹ])|Huyết áp|Sp[O0]2|Tim |Phổi|Bụng|Niêm|Tri giác|(?:Bệnh nhân|BN) (?:mê|tỉnh|còn|đang))/i.test(t))sec="";
+   if(sec==="x"||sec==="ts")return;if(sec==="lab"){var q=t.match(/(?:^|[^\d\/])(\d{1,2})\/(\d{1,2})(?![\d\/])/);if(q&&+q[1]<=31&&+q[2]<=12)labDay=[+q[1],+q[2]];}
+   lab.push({t:t,old:!!(labDay&&e.d&&(labDay[0]!==e.d[0]||labDay[1]!==e.d[1])),day:labDay});keep.push(t);});
+  var D=keep.join(" "),O=e.C.join(" "),x,re;
+  function all(rx,T,fn){var r=new RegExp(rx,"gi"),k;while((k=r.exec(T))){fn(k);if(k.index===r.lastIndex)r.lastIndex++;}}
+  function goal(T,i){return /(?:mục tiêu|duy trì|giữ|sao cho|để|nếu|khi|>|<|≥|≤)\s*[^.,;]{0,12}$/i.test(T.slice(Math.max(0,i-22),i+1));}
+  function hi(k,a){return k[a+1]?Math.max(_nf(k[a]),_nf(k[a+1])):_nf(k[a]);}function lo(k,a){return k[a+1]?Math.min(_nf(k[a]),_nf(k[a+1])):_nf(k[a]);}
+  /* sinh hiệu */
+  all(_LB+"(?:(?:Mạch|Nhịp tim|Tần số tim|TS tim|HR)\\s*[:=]?\\s*"+_NR+"|(?:M|TS)\\s*[:=]?\\s*"+_NR+"\\s*(?:l|lần|ck|nhịp)\\s*\\/)",D,function(k){var a=k[1]?1:3,v=hi(k,a);if(v>=30&&v<=250&&!goal(D,k.index))add("mach",v,k[0].replace(/^[^A-Za-zÀ-ỹ]/,"").replace(/\s*(?:l|lần|ck|nhịp)\s*\/$/i,"")+" l/ph",e);});
+  all(_LB+"(?:Huyết áp|HAĐM|HAXL|HA)(?: xâm lấn)?\\s*[:=]?\\s*"+_NR+"\\s*\\/\\s*"+_NR+"(?:\\s*(?:mmHg)?\\s*\\(\\s*(\\d{2,3})\\s*\\))?",D,function(k){if(goal(D,k.index))return;var s=lo(k,1),d=lo(k,3);if(!(s>=30&&s<=280&&d>=10&&d<s))return;
+   add("hatt",s,k[0].replace(/^[^A-Za-zÀ-ỹ]/,""),e);var mp=k[5]?+k[5]:Math.round((s+2*d)/3);add("hatb",mp,k[0].replace(/^[^A-Za-zÀ-ỹ]/,"")+(k[5]?"":" → HATB = ("+s+" + 2×"+d+")/3 = "+mp),e);});
+  all(_LB+"(?:HATB|HA TB|HATBXL|MAP|Huyết áp trung bình)\\s*[:=]?\\s*"+_NR,D,function(k){var v=lo(k,1);if(v>=20&&v<=200&&!goal(D,k.index))add("hatb",v,k[0].replace(/^[^A-Za-zÀ-ỹ]/,""),e);});
+  all(_LB+"(?:Nhiệt độ|Thân nhiệt|Nhiệt|Sốt|T ?°|T ?º|T)\\s*[:=]?\\s*((?:3[0-9]|4[0-3])(?:[.,]\\d)?)\\s*(°|º|độ|o ?C)?",D,function(k){if(/^[^A-Za-zÀ-ỹ]?T\s*[:=]?\s*\d/.test(k[0])&&!k[2]&&!/[.,]\d/.test(k[1]))return;add("nhietdo",_nf(k[1]),k[0].replace(/^[^A-Za-zÀ-ỹ]/,""),e);});
+  all(_LB+"S[pP][O0][2₂]\\s*[:=]?\\s*"+_NR,D,function(k){var v=lo(k,1);if(v>=30&&v<=100&&!goal(D,k.index)){var bb=/bóp bóng/i.test(D);add("spo2",v,k[0].replace(/^[^A-Za-zÀ-ỹ]/,"")+(bb?" — lúc đang bóp bóng, chưa chắc cùng lúc với FiO₂":""),e,{opt:bb});}});
+  all(_LB+"RASS\\s*[:=]?\\s*([+\\-–−]?\\s*\\d)(?!\\d)",D,function(k){var v=parseInt(k[1].replace(/\s/g,"").replace(/[–−]/,"-"),10);if(v>=-5&&v<=4)add("rass",v,k[0].replace(/^[^A-Za-zÀ-ỹ]/,""),e);});
+  all(_LB+"(?:Nước tiểu|NT)\\s*[:=]?\\s*(\\d{2,5})\\s*ml\\s*\\/\\s*24\\s*(?:h|giờ)",D,function(k){add("nuoctieu24h",+k[1],k[0].replace(/^[^A-Za-zÀ-ỹ]/,""),e);});
+  /* hô hấp */
+  [D,O].forEach(function(T){
+   if(/(?:^|[^A-Za-zÀ-ỹ])(?:NIV|BiPAP)(?![A-Za-zÀ-ỹ])|không xâm (?:lấn|nhập)/i.test(T.replace(/Thông khí nhân tạo[^.;]*/gi,"")))add("hotro",2,"NIV",e);
+   else if(/HFNC|oxy dòng cao|oxy lưu lượng cao/i.test(T)){add("hotro",3,"HFNC",e);all("(?:HFNC|dòng cao|lưu lượng cao)[^.;]{0,25}?(\\d{2})\\s*(?:l|lít)\\s*\\/",T,function(k){add("hfnc_flow",+k[1],k[0],e);});}
+   else{x=T.match(/Thở máy(?:[^.;]{0,20}?mode)?\s*[:=]?\s*([A-Z][A-Z\/+\-]*(?: ?[A-Z\/+\-]+)*)?|(?:^|[^A-Za-z])mode\s*[:=]?\s*([A-Z][A-Z\/+\-]*(?: ?[A-Z\/+\-]+)*)/i);
+    if(x&&!/CVVH/i.test(x[0])){var md=(x[0].match(/APRV|PCV?(?![A-Z])|VCV?(?![A-Z])|PSV?(?![A-Z])|CPAP|SPONT/i)||[""])[0].toUpperCase();add("hotro",1,"Thở máy",e);
+     var mv=/APRV/.test(md)?4:/^(PS|CPAP|SPONT)/.test(md)?3:/^PC/.test(md)?2:/^VC/.test(md)?1:null;if(mv)add("mode",mv,"mode "+(x[0].match(/[A-Z\/+\-]*(?:APRV|PC|VC|PS|CPAP|SPONT)[A-Z\/+\-]*/i)||[md])[0],e);}}
+   var vt0=/Thở máy|mode|PEEP/i.test(T);all(_LB+"(?:RR|Nhịp thở|Tần số thở|NT"+(vt0?"|TS thở|f":"")+")\\s*[:=]?\\s*"+_NR+"\\s*(?:l|lần|nhịp|ck)",T,function(k){var v=hi(k,1);if(v>=5&&v<=60)add("rr",v,k[0].replace(/^[^A-Za-zÀ-ỹ]/,"").replace(/\s*(?:l|lần|nhịp|ck)$/i,"")+" l/ph",e);});
+   var vt=/Thở máy|mode|PEEP|Fi[O0][2₂]/i.test(T);if(!vt)return;
+   all(_LB+"VT\\s*[:=]?\\s*(\\d{3})(?!\\d)",T,function(k){add("vt",+k[1],k[0].replace(/^[^A-Za-z]/,"")+" mL",e);});
+   all(_LB+"Fi[O0][2₂]\\s*[:=]?\\s*(\\d+(?:[.,]\\d+)?)\\s*%?",T,function(k){var v=_nf(k[1]);v=v>1?+(v/100).toFixed(2):v;if(v>=0.21&&v<=1)add("fio2",v,k[0].replace(/^[^A-Za-z]/,"")+" → "+v,e);});
+   all(_LB+"PEEP\\s*[:=]?\\s*(\\d{1,2})(?!\\d)",T,function(k){if(+k[1]<=30&&!goal(T,k.index))add("peep",+k[1],k[0].replace(/^[^A-Za-z]/,""),e);});
+   all(_LB+"P ?plat[a-z]*\\s*[:=]?\\s*(\\d{1,2})(?!\\d)",T,function(k){if(!goal(T,k.index))add("ppla",+k[1],k[0].replace(/^[^A-Za-z]/,""),e);});
+   all(_LB+"P ?peak\\s*[:=]?\\s*(\\d{1,2})(?!\\d)",T,function(k){if(!goal(T,k.index))add("ppeak",+k[1],k[0].replace(/^[^A-Za-z]/,""),e);});});
+  /* vận mạch: tốc độ mL/h */
+  var bad="(?:x\\s*\\d+\\s*\\((?:Ống|Chai|Lọ|Túi|Bơm|Viên|Gói)\\))";
+  LS_DRUG.forEach(function(dr){var f=dr[0],pre=f==="adre"?"(?:^|[^A-Za-zÀ-ỹ\\- (])\\s*|(?:^|[^r\\-] )":"(?:^|[^A-Za-zÀ-ỹ])",M=VASO_MIX[f];
+   re=new RegExp("(?:"+(f==="adre"?"(?:^|[^A-Za-zÀ-ỹ])":pre)+")"+dr[1]+"(?![A-Za-zÀ-ỹ])","gi");
+   [[D,0],[O,1]].forEach(function(pr){var T=pr[0],k;re.lastIndex=0;while((k=re.exec(T))){
+     if(f==="adre"&&/nor[\s\-(]*$/i.test(T.slice(Math.max(0,k.index-6),k.index+1)))continue;
+     var seg=T.slice(k.index,k.index+(pr[1]?420:70));
+     if(pr[1]){var c=0,b=new RegExp(bad,"gi"),q;while((q=b.exec(seg))){c++;if(c===2){seg=seg.slice(0,q.index);break;}}}else seg=seg.split(/[;)]|\. /)[0];
+     var r=seg.match(/(\d+(?:[.,]\d+)?)\s*(?:-\s*(\d+(?:[.,]\d+)?)\s*)?\(?\s*ml\s*\/\s*(?:h|giờ)/i);
+     if(!r){var g=seg.match(/\d+(?:[.,]\d+)?\s*(?:µg|μg|mcg|ug)\s*\/\s*kg\s*\/\s*(?:ph|phút|min|p)/i);if(g)out.raw.push((e.h?e.h+" ":"")+k[0].trim()+" "+g[0]+" (ghi liều, không có mL/h)");continue;}
+     var v=r[2]?Math.max(_nf(r[1]),_nf(r[2])):_nf(r[1]);if(!(v>0&&v<200))continue;var opt=false,nt="";
+     var amt=seg.match(M.iu?/(\d+(?:[.,]\d+)?)\s*(?:IU|UI|đơn vị|U)(?![A-Za-z])/i:/(\d+(?:[.,]\d+)?)\s*mg/i),per=null,z,zr=/(?:sáng|trưa|chiều|tối)\s+(\d+(?:[.,]\d+)?)\s*(?:ống|lọ)/gi;while((z=zr.exec(seg)))per=Math.max(per||0,_nf(z[1]));
+     if(!per&&!pr[1]){z=seg.match(/(\d+)\s*(?:A|ống)(?![A-Za-zÀ-ỹ])/i);if(z)per=+z[1];}
+     if(amt){var tot=_nf(amt[1])*(per||1);if(Math.abs(tot-M.amt)>1e-6){opt=true;nt=" ⚠ phiếu ghi "+tot+(M.iu?" IU":" mg")+"/lần pha, khác pha chuẩn "+M.amt+(M.iu?" IU":" mg")+"/50 mL — kiểm tra trước khi tick";}}
+     var nm={nora:"Noradrenaline",adre:"Adrenaline",dobu:"Dobutamine",vasop:"Vasopressin",milri:"Milrinone"}[f];
+     add(f+"_ml",v,nm+" "+(pr[1]?"(y lệnh) ":"(diễn biến) ")+r[0]+nt,e,{opt:opt});add("vaso",1,nm+" "+r[0],e);}});});
+  /* xét nghiệm chép trong diễn biến: "PLT 121 - 24" / "CRP 410 -> 479.2" là chuỗi diễn tiến, lấy số CUỐI; "AST/ALT: 166/63" tách theo thứ tự nhãn */
+  var LT="",seg=[];lab.forEach(function(l){if(/TPTNT|nước tiểu|niệu|dịch (?:não|màng|ổ bụng|báng)|DNT/i.test(l.t)&&!/Khí máu|KMĐM/i.test(l.t))return;seg.push({i:LT.length,l:l});LT+=l.t+" ";});
+  function lineAt(i){var r=null;seg.forEach(function(q){if(q.i<=i)r=q.l;});return r||{};}
+  var gas=LT.search(/(?:^|[^A-Za-zÀ-ỹ])(?:Khí máu|KMĐM|pH\s*[:=]?\s*[67][.,])/),gasEnd=gas<0?-1:gas+160;
+  function lab1(R,nums,u,src,idx){var ln=lineAt(idx),inGas=gas>=0&&idx>=gas&&idx<gasEnd,vs=nums.map(function(n){return _nf(n);});u=_u(u||"");if(!u&&R.f==="lactate"&&inGas)u="mmol/l";
+    var cvs=vs.map(function(v){return R.cv?R.cv(v,u):v;}),v=cvs[cvs.length-1];src=src.replace(/^[^A-Za-zÀ-ỹ]+/,"").trim();
+    if(v===null||isNaN(v)){out.raw.push(src+" (số/đơn vị không chắc)");return;}
+    var o=false,nt="";if(v!==vs[vs.length-1])nt+=" → "+v;if(ln.old){o=true;nt+=" — kết quả ngày "+ln.day[0]+"/"+ln.day[1];}
+    if(R.need&&!R.need.test(u)){o=true;nt+=" — phiếu không ghi đơn vị, kiểm tra trước khi tick";}
+    if(R.gas&&!inGas&&!/ion|2\+|\+\+|iCa/.test(src)){o=true;nt+=" — chưa chắc là Ca²⁺ ion hoá";}
+    if(cvs.length>1){var bad=cvs.filter(function(x){return x!==null&&(R.w==="max"?x>v:R.w==="min"?x<v:false);});nt+=" (chuỗi diễn tiến, lấy số cuối)";if(bad.length){o=true;nt+=" — trong chuỗi có số xấu hơn, kiểm tra ngày";}}
+    add(R.f,v,src+nt,e,{opt:o,rk:0});}
+  var NN="\\d+(?:[.,]\\d+)?",UN="(%|(?:mmol|µmol|μmol|umol|mg|g|ng|µg|μg|ngFEU|mgFEU|U|IU|UI|G|K)\\s*\\/\\s*(?:dL|mL|L|uL|µL))",used=[];
+  all("([A-Za-zÀ-ỹ][A-Za-zÀ-ỹ+ ]{0,14}?(?:\\s*\\/\\s*[A-Za-z][A-Za-z+]{0,10}){1,3})\\s*[:=]?\\s*("+NN+"(?:\\s*\\/\\s*"+NN+"){1,3})(?![\\d.,]*\\d)\\s*"+UN+"?",LT,function(k){
+    var ls=k[1].split("/").map(function(x){return x.trim();}),ns=k[2].split("/").map(function(x){return x.trim();});if(ls.length!==ns.length)return;var bili=/Bili/i.test(ls[0]),hit=false,wd0=ls[0].split(" ").pop();
+    ls.forEach(function(lb,q){if(bili&&q)lb="Bili "+lb;var wd=lb.split(" ");LS_LAB.forEach(function(R){var rx=new RegExp("^"+R.re+"$",R.cs?"":"i");if(rx.test(lb)||(!bili&&q===0&&rx.test(wd[wd.length-1]))){hit=true;lab1(R,[ns[q]],k[3],(bili?ls.join("/"):[wd0].concat(ls.slice(1)).join("/"))+": "+k[2]+(k[3]?" "+k[3]:""),k.index+1);}});});
+    if(hit)used.push([k.index,k.index+k[0].length]);});
+  used.forEach(function(q){LT=LT.slice(0,q[0])+" ".repeat(q[1]-q[0])+LT.slice(q[1]);});
+  LS_LAB.forEach(function(R){var one=/^(?:K|Na|Ca|Cl|BC|TC)/.test(R.re.replace(/^\(\?:/,""))||R.cs,rx=new RegExp("(^|[^A-Za-zÀ-ỹ0-9%#\\/])"+R.re+(one?"(?=[\\s:=])":"(?![A-Za-zÀ-ỹ])")+"\\s*(\\([^)]*\\))?\\s*[:=]?\\s*("+NN+"(?:\\s*(?:-+>|=>|→|-|–)\\s*"+NN+")*)(?![\\d.,]*\\d|\\s*\\/\\s*\\d)\\s*"+UN+"?",R.cs?"g":"gi"),k;
+    while((k=rx.exec(LT))){if(goal(LT,k.index))continue;lab1(R,k[3].split(/\s*(?:-+>|=>|→|-|–)\s*/),k[4],k[0],k.index+1);}});
+ });
+ if(!C.vaso&&!use.some(function(e){return /vận mạch|Adr[eé]nalin|Nor(?![A-Za-zÀ-ỹ])|Dobu|Vasopressin|Milrinon/i.test(e.D.concat(e.C).join(" "));}))C.vaso=[{v:0,src:"Không thấy thuốc vận mạch trong phiếu — chỉ tick nếu đúng là không dùng",opt:true,rk:0}];
+ var W={mach:"max",nhietdo:"max",rr:"max",hatt:"min",hatb:"min",spo2:"min"};LS_LAB.forEach(function(R){W[R.f]=R.w;});VASO_DR.forEach(function(f){W[f+"_ml"]="max";});
+ Object.keys(C).forEach(function(f){var p=_lsPick(C[f],W[f]||"one");out.items.push({f:f,v:String(p.b.v),rk:p.b.rk,src:p.b.src,opt:p.b.opt,alts:p.alt,k:"ls"});});
+ return out;}
 /* Một file PDF có thể gộp nhiều phiếu (sinh hoá, khí máu, huyết học…): nhận loại phiếu theo TỪNG TRANG,
    trang không có tiêu đề thì theo trang trước; cùng chỉ số ở nhiều phiếu thì lấy phiếu có thứ hạng cao hơn */
-function parsePdfPages(L){var pages=(L.pages&&L.pages.length)?L.pages:[L],out={kind:"",kinds:[],name:"",when:"",items:[],raw:[]},by={},prev="";
- pages.forEach(function(pl){var k=pdfKind(pl.join("\n"))||prev;prev=k;if(k&&out.kinds.indexOf(k)<0)out.kinds.push(k);
+function parsePdfPages(L,expDate){var pages=(L.pages&&L.pages.length)?L.pages:[L],out={kind:"",kinds:[],name:"",when:"",items:[],raw:[]},by={},prev="",lsP=[];
+ pages.forEach(function(pl,pi){var k=pdfKind(pl.join("\n"))||prev;prev=k;if(k&&out.kinds.indexOf(k)<0)out.kinds.push(k);if(k==="ls"&&L.raws&&L.raws[pi])lsP.push(L.raws[pi]);
   var r=parsePdfText(pl,k);if(!out.name&&r.name)out.name=r.name;if(!out.when&&r.when)out.when=r.when;
   r.raw.forEach(function(x){out.raw.push(x);});
   r.items.forEach(function(it){it.k=k;var cur=by[it.f];if(!cur||it.rk>cur.rk)by[it.f]=it;});});
+ if(lsP.length){var q=parseLS(lsP,expDate);if(q.when&&!out.when)out.when=q.when;q.raw.forEach(function(x){out.raw.push(x);});
+  q.items.forEach(function(it){var cur=by[it.f];if(!cur)by[it.f]=it;else if(it.rk>cur.rk){it.alts=[cur].concat(it.alts||[]);by[it.f]=it;}else cur.alts=(cur.alts||[]).concat([{v:it.v,rk:it.rk,src:it.src,k:"ls"}],(it.alts||[]).map(function(a){return {v:a.v,rk:a.rk,src:a.src,k:"ls"};}));});}
  Object.keys(by).forEach(function(f){out.items.push(by[f]);});
  var mx=out.kinds.filter(function(x){return /^(kmdm|sh|hh|xn)$/.test(x);});
  out.kind=out.kinds.length===1?out.kinds[0]:(mx.length?mx[0]:(out.kinds[0]||""));
@@ -976,18 +1111,24 @@ async function onTPFiles(fl){var files=Array.from(fl||[]);if(!files.length||!_tp
  for(const f of files){var info={file:f,kind:"",name:"",when:"",n:0,raw:[],note:""};res.files.push(info);
   if(!/\.pdf$/i.test(f.name)){info.note="không phải PDF — chỉ lưu file";continue;}
   if(!ok){info.note="không tải được bộ đọc PDF (cần mạng) — chỉ lưu file";continue;}
-  try{var L=await pdfLines(new Uint8Array(await f.arrayBuffer()));var r=parsePdfPages(L);var k=r.kind;
+  try{var L=await pdfLines(new Uint8Array(await f.arrayBuffer()));var r=parsePdfPages(L,exp?_dmy(exp.getDate(),exp.getMonth()+1,exp.getFullYear()):"");var k=r.kind;
    info.kind=k;info.kinds=r.kinds;info.name=r.name;info.when=r.when;info.raw=r.raw;info.n=r.items.length;
-   if(!k||k==="dd"||k==="ls")info.note=(k?KIND_LB[k]:"Không nhận ra loại phiếu")+" — chưa đọc tự động, chỉ lưu file";
+   if(!L.length)info.note="File scan/ảnh chụp, không có chữ để đọc — chỉ lưu file. Hãy xuất PDF từ phần mềm bệnh viện";
+   else if(!k||k==="dd")info.note=(k?KIND_LB[k]:"Không nhận ra loại phiếu")+" — chưa đọc tự động, chỉ lưu file";
+   else if(k==="ls"&&!r.items.length)info.note="Phiếu theo dõi điều trị — không thấy số liệu nào đọc được, chỉ lưu file";
    if(r.name&&hn&&_fold(r.name)!==hn){res.warn.push("⚠ "+f.name+": tên trong phiếu là \""+r.name+"\" — KHÁC bệnh nhân đang mở (\""+_v("hoten")+"\")");res.strong=true;}
    if(r.when&&exp){var sd=new Date(r.when.slice(0,10)),dif=Math.round((sd-new Date(exp.getFullYear(),exp.getMonth(),exp.getDate()))/86400000);
     if(dif!==0){var m="ngày lấy mẫu "+r.when.slice(8,10)+"/"+r.when.slice(5,7)+" lệch "+(dif>0?"+":"")+dif+" ngày so với "+tp.toUpperCase()+" ("+String(exp.getDate()).padStart(2,"0")+"/"+String(exp.getMonth()+1).padStart(2,"0")+")";
      if(Math.abs(dif)>1){res.warn.push("⚠ "+f.name+": "+m);res.strong=true;}else res.warn.push("ℹ "+f.name+": "+m);}}
-   r.items.forEach(function(it){var id=it.f+"_"+tp;if(!$(id))return;var c={v:it.v,rk:it.rk,src:it.src,file:f.name,fi:res.files.length-1,kind:KIND_LB[it.k||k]||it.k||k};
-    var cur=res.cand[id];if(!cur)res.cand[id]={best:c,alt:[]};else if(c.rk>cur.best.rk){cur.alt.push(cur.best);cur.best=c;}else cur.alt.push(c);});
+   r.items.forEach(function(it){var id=it.f+"_"+tp;if(!$(id))return;var c={v:it.v,rk:it.rk,src:it.src,file:f.name,fi:res.files.length-1,kind:KIND_LB[it.k||k]||it.k||k,opt:!!it.opt};
+    var al=(it.alts||[]).map(function(a){return {v:a.v,rk:a.rk,src:a.src,file:f.name,fi:c.fi,kind:KIND_LB[a.k||it.k||k]||k};});
+    var cur=res.cand[id];if(!cur)res.cand[id]={best:c,alt:al,opt:c.opt};else if(c.rk>cur.best.rk){cur.alt=[cur.best].concat(cur.alt,al);cur.best=c;cur.opt=c.opt;}else cur.alt=cur.alt.concat([c],al);});
   }catch(e){info.note="lỗi đọc PDF: "+e.message;}}
+ var _pa=res.cand["pao2_"+tp],_fi=res.cand["fio2_"+tp];if(_pa&&_pa.best.rk===0&&_fi)res.warn.push("ℹ P/F sẽ tính từ PaO₂ chép trong phiếu lâm sàng ("+_pa.best.v+") và FiO₂ "+_fi.best.v+" — kiểm tra hai số này có cùng lúc không, nếu không thì bỏ ✔ PaO₂");
  if(!d0)res.warn.push("ℹ Chưa nhập Ngày D0 — không kiểm tra được ngày lấy mẫu");
  _imp=res;showImport();}
+/* số 0 ở ô vận mạch là mặc định khi chưa tick; phiếu ghi có dùng thì coi như ô trống */
+function _autoZero(id,cur,v){return Number(cur)===0&&Number(v)>0&&/^(?:vaso|(?:nora|adre|dobu|vasop|milri)_ml)_d\d+$/.test(id);}
 function showImport(){var R=_imp,h='<div class="impcard"><h3>📎 '+(R.tp==="hc"?"File hành chính &amp; bệnh lý nền":("File thời điểm "+R.tp.toUpperCase()))+' — '+eh(label(records[editIdx],editIdx))+'</h3>';
  h+='<table class="imptbl"><tr><th>File</th><th>Loại phiếu</th><th>T/G lấy mẫu</th><th>Kết quả</th></tr>';
  R.files.forEach(function(i){h+='<tr><td>'+eh(i.file.name)+'</td><td>'+eh((i.kinds&&i.kinds.length>1)?i.kinds.map(function(x){return KIND_LB[x]||x;}).join(" + "):((R.tp==="hc"&&typeof HC_LB!=="undefined"&&HC_LB[i.kind])||KIND_LB[i.kind]||"—"))+'</td><td>'+eh(i.when||"—")+'</td><td>'+(i.note?eh(i.note):("đọc được "+i.n+" chỉ số"))+(i.raw.length?('<br><span class="impraw">Không điền: '+eh(i.raw.join("; "))+'</span>'):'')+'</td></tr>';});
@@ -996,17 +1137,19 @@ function showImport(){var R=_imp,h='<div class="impcard"><h3>📎 '+(R.tp==="hc"
  var ids=Object.keys(R.cand).sort(function(a,b){return ORDER.indexOf(a)-ORDER.indexOf(b);});
  if(ids.length){h+='<table class="imptbl"><tr><th>✔</th><th>Chỉ số</th><th>Giá trị đọc được</th><th>Nguồn</th><th>Đang có</th></tr>';
   ids.forEach(function(id){var c=R.cand[id],cur=String(_v(id)).trim(),same=(cur!==""&&(cur===String(c.best.v)||Number(cur)===Number(c.best.v)||_fold(cur)===_fold(c.best.v)));
-   var chk=(!R.strong&&!c.opt&&cur==="")?" checked":"";var dis=same?" disabled":"";
+   var chk=(!R.strong&&!c.opt&&(cur===""||_autoZero(id,cur,c.best.v)))?" checked":"";var dis=same?" disabled":"";
    h+='<tr class="'+(cur!==""&&!same?"impconf":"")+'"><td><input type="checkbox" data-id="'+id+'"'+chk+dis+'></td><td>'+eh(_lbl(id))+'</td><td><b>'+eh(_shown(id,c.best.v))+'</b></td><td>'+eh(c.best.kind+": "+c.best.src)+(c.alt.length?('<br><span class="impraw">cũng có: '+c.alt.map(function(a){return eh(a.kind+": "+a.src);}).join("; ")+'</span>'):'')+'</td><td>'+(cur===""?"—":(same?"giống":('<b class="impold">'+eh(_shown(id,cur))+'</b> (bỏ ✔ để giữ)')))+'</td></tr>';});
   h+='</table>';}
  else h+='<p>Không có chỉ số nào để điền tự động.</p>';
  h+='<p class="impnote">'+((typeof cloudFilesOn==="function"&&cloudFilesOn())?'File PDF gốc được lưu online cùng bệnh nhân (mở lại được ở mọi máy).':dirHandle?(R.tp==="hc"?'File sẽ được lưu vào folder của bệnh nhân, giữ nguyên tên file.':('File sẽ được lưu vào folder của bệnh nhân với tiền tố <b>'+R.tp.toUpperCase()+'_</b>.')):'Phần mềm chỉ đọc số liệu, không lưu file PDF gốc.')+' Sau khi điền, bệnh nhân được lưu tự động.</p>';
  h+='<div class="impbtns">'+(ids.length?'<button class="alt" onclick="impCheckAll()">☑ Chọn tất cả ô trống</button>':'')+'<button class="ok" onclick="applyImport(true)">✔ Điền vào phần mềm</button><button class="warn" onclick="closeImport()">Huỷ</button></div></div>';
  var b=$("impbox");b.innerHTML=h;b.style.display="flex";}
-function impCheckAll(){$("impbox").querySelectorAll('input[type=checkbox][data-id]').forEach(function(cb){if(cb.disabled)return;if(String(_v(cb.getAttribute('data-id'))).trim()==='')cb.checked=true;});}
+function impCheckAll(){$("impbox").querySelectorAll('input[type=checkbox][data-id]').forEach(function(cb){if(cb.disabled)return;var id=cb.getAttribute('data-id'),cur=String(_v(id)).trim();if(_imp&&_imp.tp!=='hc'&&_imp.cand[id].best.opt)return;if(cur===''||(_imp&&_autoZero(id,cur,_imp.cand[id].best.v)))cb.checked=true;});}
 function closeImport(){var b=$("impbox");b.style.display="none";b.innerHTML="";_imp=null;}
 async function applyImport(fill){var R=_imp;if(!R)return;var nf=0;
  var sv=await saveTPFiles(R);
+ /* điền phương thức hỗ trợ hô hấp và ô vận mạch trước để mở khoá các ô phụ thuộc */
+ if(fill){$("impbox").querySelectorAll('input[type=checkbox][data-id^="hotro_"],input[type=checkbox][data-id^="vaso_"]').forEach(function(cb){var id=cb.getAttribute("data-id"),e=$(id);if(cb.checked&&!cb.disabled&&e&&!e.disabled){e.value=R.cand[id].best.v;_ytSync(e);}});applyResp();}
  if(fill){$("impbox").querySelectorAll('input[type=checkbox][data-id]').forEach(function(cb){if(!cb.checked||cb.disabled)return;var id=cb.getAttribute("data-id"),e=$(id);if(!e||e.disabled)return;var c=R.cand[id].best;e.value=c.v;curSrc[id]=sv.names[c.fi]||c.file;markField(e);nf++;});calcDerived();calcBMI();applyTLock();}
  closeImport();var ok=fill&&nf?await quietSave():false;renderTPFiles();
  toast((fill?("Đã điền "+nf+" ô"):"Không điền ô nào")+" · "+sv.msg+(fill&&nf?(ok?" · đã lưu bệnh nhân ✔":" · đã lưu tạm trong máy"):""));}
