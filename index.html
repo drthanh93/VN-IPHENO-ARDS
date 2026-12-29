@@ -533,7 +533,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2026-12-30.1";
+var APP_VER="2026-12-30.2";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -1872,13 +1872,20 @@ function aicGo(t){if(!form2Editable){toast("Đang ở chế độ xem — bấm 
  var w=window.open(AIC_URL+"#aic="+encodeURIComponent(JSON.stringify({t:t,stt:stt,n:n,v:sv})),"aiclarity");
  if(!w){toast("Trình duyệt chặn cửa sổ mới — hãy cho phép pop-up cho data.html");return;}
  toast("Đã mở AI-CLARITY ("+t.toUpperCase()+"). Nếu trang chưa tự tính, bấm nút 🤖 AI-CLARITY trên thanh bookmark");}
+/* Lúc kết quả về, trang này nằm sau tab AI-CLARITY: Chrome không hiện confirm() ở tab nền (trả về false), nên không được hỏi ở đây.
+   Thông báo được giữ lại tới khi quay về trang này. */
+var _aicMsg="";
+function aicSay(m){toast(m);if(document.hidden||!document.hasFocus())_aicMsg=m;}
+function aicSayBack(){if(_aicMsg&&!document.hidden){var m=_aicMsg;_aicMsg="";toast(m);clearTimeout(tt);tt=setTimeout(function(){$("toast").classList.remove("show");},6000);}}
+document.addEventListener("visibilitychange",aicSayBack);window.addEventListener("focus",aicSayBack);
 window.addEventListener("message",async function(e){var d=e.data;if(e.origin!==AIC_ORIGIN||!d||d.aic!==1)return;
- if(!_aicReq.n||d.nonce!==_aicReq.n){toast("⚠ Bỏ qua kết quả AI-CLARITY cũ (không khớp lần bấm 🤖 gần nhất)");return;}
- if(editIdx!==_aicReq.rec||!records[editIdx]){toast("⚠ Đã đổi bệnh nhân — kết quả AI-CLARITY STT "+d.stt+" không được điền");return;}
- var p=parseFloat(d.p),pe=$("aiprob_"+d.t);if(!pe||isNaN(p)||p<0||p>100){toast("⚠ Kết quả AI-CLARITY không hợp lệ");return;}
- if(String(pe.value).trim()!==""&&parseFloat(pe.value)!==p&&!confirm("Ô xác suất AI "+d.t.toUpperCase()+" đang là "+pe.value+"%.\nGhi đè bằng kết quả AI-CLARITY "+p+"%?"))return;
- pe.value=String(p);curSrc[pe.id]="f";markField(pe);calcDerived();var ce=$("aiclass_"+d.t);if(ce)markField(ce);_aicReq={};
- var ok=await quietSave();toast("✔ AI-CLARITY "+d.t.toUpperCase()+": "+p+"% → "+(p>=50?"tăng viêm":"giảm viêm")+(ok?" · đã lưu bệnh nhân ✔":" · đã lưu tạm trong máy"));});
+ if(!_aicReq.n||d.nonce!==_aicReq.n){aicSay("⚠ Bỏ qua kết quả AI-CLARITY cũ (không khớp lần bấm 🤖 gần nhất)");return;}
+ if(editIdx!==_aicReq.rec||!records[editIdx]||String(sttKey(records[editIdx])||_v("stt")||"").padStart(3,"0")!==_aicReq.stt){aicSay("⚠ Đã đổi bệnh nhân — kết quả AI-CLARITY STT "+d.stt+" không được điền");return;}
+ var p=parseFloat(d.p),pe=$("aiprob_"+d.t);if(!pe||isNaN(p)||p<0||p>100){aicSay("⚠ Kết quả AI-CLARITY không hợp lệ");return;}
+ if(!form2Editable){aicSay("⚠ Bệnh nhân đang ở chế độ xem — bấm ✏️ rồi bấm 🤖 Tính lại, kết quả "+d.t.toUpperCase()+" ("+p+"%) chưa được điền");return;}
+ var old=String(pe.value).trim(),had=old!=="";
+ pe.value=String(p);curSrc[pe.id]="f";markField(pe);calcDerived();var ce=$("aiclass_"+d.t);if(ce)markField(ce);
+ var ok=await quietSave();aicSay("✔ AI-CLARITY "+d.t.toUpperCase()+": "+(had?(parseFloat(old)===p?"tính lại vẫn ":"cũ "+old+"% → mới "):"")+p+"% → "+(p>=50?"tăng viêm":"giảm viêm")+(ok?" · đã lưu bệnh nhân ✔":" · đã lưu tạm trong máy"));});
 function aicHelp(){var box=$("impbox");var code=document.getElementById("aicbm").textContent;
  box.innerHTML='<div class="impcard"><h3 style="margin:0 0 8px">🤖 Cài nút AI-CLARITY (làm 1 lần)</h3>'+
  '<ol style="font-size:13px;line-height:1.6;margin:0 0 8px 18px;padding:0"><li>Hiện thanh bookmark của Chrome: <b>Cmd+Shift+B</b>.</li><li><b>Kéo</b> nút tím bên dưới thả lên thanh bookmark.</li><li>Khi nhập liệu: bấm <b>🤖 Tính</b> ở hàng AI-CLARITY → trang AI-CLARITY mở ra → bấm nút <b>🤖 AI-CLARITY</b> trên thanh bookmark. Trang tự điền 18 biến, tự bấm Make a Prediction và gửi xác suất về ô AI-Classifier của data.html.</li><li>Giữ nguyên tab AI-CLARITY đó: lần bấm 🤖 Tính sau (ngày khác, bệnh nhân khác) sẽ tự tính luôn, không cần bấm bookmark lại.</li></ol>'+
