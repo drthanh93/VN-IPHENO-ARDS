@@ -537,7 +537,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2026-12-30.4";
+var APP_VER="2026-12-30.5";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -1715,22 +1715,37 @@ function cloudList(r){var pid=r&&r._pid;if(!pid)return [];return Object.keys(FIL
 function fbListenFiles(){if(FB.unsubF){try{FB.unsubF();}catch(e){}}FB.ferr="";
   FB.unsubF=FB.db.collection(FB_FCOL).onSnapshot(function(qs){qs.docChanges().forEach(function(ch){var d=ch.doc.data()||{};if(ch.type==="removed"){delete FILES[ch.doc.id];return;}d.id=ch.doc.id;FILES[ch.doc.id]=d;});try{renderTPFiles();}catch(e){}},
     function(e){FB.ferr=(e&&e.code==="permission-denied")?"File PDF chưa được cấp quyền lưu online (cập nhật Rules)":fbErrText(e);try{renderTPFiles();}catch(x){}fbBadge();});}
-async function cloudSaveFiles(R,names){var rec=records[editIdx];if(!rec)return "chưa lưu file (chưa mở bệnh nhân)";var pid=pidOf(rec,true);var have=cloudList(rec);var saved=0,skip=0,big=0,err="";
-  for(var x=0;x<R.files.length;x++){var f=R.files[x].file,nm=names[x];if(f.size>FMAX){big++;continue;}
+/* Nén trước khi lưu. Hình R/I: cạnh dài 1600 px, nén mạnh (~60 KB, đã thử còn đọc rõ số máy thở). Hình khác (X-quang, giấy tờ): nén nhẹ, tối đa 2560 px.
+   PDF và file khác: gzip không mất dữ liệu (giữ nguyên chữ ký số), enc:"gz", tự giải nén khi mở. Không nhỏ hơn thì lưu bản gốc */
+var PACK_RI={px:1600,q:.4},PACK_IMG={px:2560,q:.85};
+function fmtKB(n){return n>=1e6?(n/1e6).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(n/1000))+" KB";}
+async function packImg(f,o){var im;try{im=await createImageBitmap(f,{imageOrientation:"from-image"});}catch(e){im=await createImageBitmap(f);}
+  var k=Math.min(1,o.px/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+  var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(im,0,0,c.width,c.height);if(im.close)im.close();
+  function enc(t,q){return new Promise(function(r){c.toBlob(r,t,q);});}
+  var b=await enc("image/webp",o.q);if(!b||b.type!=="image/webp")b=await enc("image/jpeg",Math.min(.9,o.q+.1));return b;}
+async function packFile(f,tp){var raw={blob:f,mime:f.type||"application/pdf",enc:""};
+  if(/^image\/(jpeg|png|webp|bmp|heic|heif)$/i.test(f.type||"")){try{var b=await packImg(f,tp==="ri"?PACK_RI:PACK_IMG);if(b&&b.size&&b.size<f.size)return {blob:b,mime:b.type,enc:""};}catch(e){}return raw;}
+  if(typeof CompressionStream!=="undefined"&&typeof DecompressionStream!=="undefined"){try{var z=await new Response(f.stream().pipeThrough(new CompressionStream("gzip"))).blob();if(z.size&&z.size<f.size*.97)return {blob:z,mime:raw.mime,enc:"gz"};}catch(e){}}
+  return raw;}
+async function unpackBlob(b,m){if(m.enc!=="gz")return b;if(typeof DecompressionStream==="undefined")throw new Error("trình duyệt quá cũ, không giải nén được file");
+  return new Blob([await new Response(b.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()],{type:m.mime||"application/pdf"});}
+async function cloudSaveFiles(R,names){var rec=records[editIdx];if(!rec)return "chưa lưu file (chưa mở bệnh nhân)";var pid=pidOf(rec,true);var have=cloudList(rec);var saved=0,skip=0,big=0,err="",bIn=0,bOut=0;
+  for(var x=0;x<R.files.length;x++){var f=R.files[x].file,nm=names[x];
     var dot=nm.lastIndexOf("."),stem=dot>0?nm.slice(0,dot):nm,ext=dot>0?nm.slice(dot):"",k=1,dup=false;
     while(true){var tryN=k===1?nm:(stem+" ("+k+")"+ext);var ex=have.find(function(m){return m.name===tryN;});if(!ex){nm=tryN;break;}if(ex.size===f.size){nm=tryN;dup=true;break;}k++;}
     names[x]=nm;if(dup){skip++;continue;}
-    try{var buf=new Uint8Array(await f.arrayBuffer());var n=Math.max(1,Math.ceil(buf.length/FCHUNK));var ref=FB.db.collection(FB_FCOL).doc();var ps=[];
+    try{var pk=await packFile(f,R.tp);if(pk.blob.size>FMAX){big++;continue;}var buf=new Uint8Array(await pk.blob.arrayBuffer());bIn+=f.size;bOut+=buf.length;var n=Math.max(1,Math.ceil(buf.length/FCHUNK));var ref=FB.db.collection(FB_FCOL).doc();var ps=[];
       for(var i=0;i<n;i++){ps.push(ref.collection("c").doc(String(i).padStart(3,"0")).set({b:firebase.firestore.Blob.fromUint8Array(buf.subarray(i*FCHUNK,(i+1)*FCHUNK))}));}
-      var meta={pid:pid,name:nm,tp:R.tp,size:f.size,mime:f.type||"application/pdf",n:n,mt:Date.now(),del:false,by:FB.user.email||"",stt:sttKey(rec)||"",at:firebase.firestore.FieldValue.serverTimestamp()};
+      var meta={pid:pid,name:nm,tp:R.tp,size:f.size,csize:buf.length,enc:pk.enc,mime:pk.mime,n:n,mt:Date.now(),del:false,by:FB.user.email||"",stt:sttKey(rec)||"",at:firebase.firestore.FieldValue.serverTimestamp()};
       ps.push(ref.set(meta));FILES[ref.id]=Object.assign({id:ref.id},meta);have.push(FILES[ref.id]);
       FB.inflight++;fbBadge();Promise.all(ps).catch(function(e){FB.ferr="Lỗi lưu file: "+((e&&e.code)||"");}).finally(function(){FB.inflight--;fbBadge();});saved++;}
     catch(e){err=" · lỗi: "+e.message;}}
-  return (saved?("đã lưu "+saved+" file lên máy chủ"):"không có file mới")+(skip?(" ("+skip+" file đã có, bỏ qua)"):"")+(big?(" · "+big+" file > 20 MB không lưu"):"")+(navigator.onLine?"":" · đang mất mạng, file sẽ gửi khi có mạng")+err;}
+  return (saved?("đã lưu "+saved+" file lên máy chủ"+(bOut<bIn?" (nén "+fmtKB(bIn)+" → "+fmtKB(bOut)+")":"")):"không có file mới")+(skip?(" ("+skip+" file đã có, bỏ qua)"):"")+(big?(" · "+big+" file > 20 MB không lưu"):"")+(navigator.onLine?"":" · đang mất mạng, file sẽ gửi khi có mạng")+err;}
 async function cloudOpen(n){var m=cloudList(records[editIdx]).find(function(x){return x.name===n;});if(!m){toast("Không thấy file "+n+" trên máy chủ");return;}
   var w=window.open("","_blank");try{toast("Đang tải "+n+"…");var qs=await FB.db.collection(FB_FCOL).doc(m.id).collection("c").get();var parts=qs.docs.slice().sort(function(a,b){return a.id<b.id?-1:1;}).map(function(d){return d.data().b.toUint8Array();});
     if(parts.length<m.n){if(w)w.close();toast("File chưa tải lên xong ("+parts.length+"/"+m.n+" phần) — thử lại sau");return;}
-    var u=URL.createObjectURL(new Blob(parts,{type:m.mime||"application/pdf"}));if(w)w.location.href=u;else window.open(u,"_blank");setTimeout(function(){URL.revokeObjectURL(u);},120000);}
+    var u=URL.createObjectURL(await unpackBlob(new Blob(parts,{type:m.mime||"application/pdf"}),m));if(w)w.location.href=u;else window.open(u,"_blank");setTimeout(function(){URL.revokeObjectURL(u);},120000);}
   catch(e){if(w)w.close();toast("Không mở được "+n+": "+((e&&e.code)||e.message));}}
 async function cloudDel(n){var m=cloudList(records[editIdx]).find(function(x){return x.name===n;});if(!m)return "";try{var ref=FB.db.collection(FB_FCOL).doc(m.id);ref.set({del:true,mt:Date.now(),by:FB.user.email||""},{merge:true});FILES[m.id].del=true;
   var qs=await ref.collection("c").get();qs.docs.forEach(function(d){d.ref.delete();});return "";}catch(e){return " · không xoá được file trên máy chủ: "+((e&&e.code)||e.message);}}
