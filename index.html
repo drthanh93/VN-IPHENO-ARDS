@@ -546,7 +546,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2026-12-31.16";
+var APP_VER="2026-12-31.17";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -690,7 +690,7 @@ var DER_TP=["d0","d3","d7","d14","d21","d28"];
 function _num(id){var v=String(_v(id)).replace(",",".").trim();if(v==="")return NaN;return parseFloat(v);}
 function _fio2(t){var f=_num("fio2_"+t);if(f>1)f=f/100;return (f>=0.21&&f<=1)?f:NaN;}
 function _r1(x){return String(Math.round(x*10)/10);}
-var DER_RO=["tg_icu_d0","ngay_nk_icu_n","ngay_vap_n","ngay_socmoi_n","ngay_akimoi_n","tg_nv","tg_icu","tv28","tv90","parsprob_d0","parsprob_d3","parsprob_d7"].concat(["pf","dp","crs","mv","sofa_tim","vis","nora","adre","dobu","vasop","milri"].reduce(function(a,b){return a.concat(DER_TP.map(function(t){return b+"_"+t;}));},[]));
+var DER_RO=["tg_icu_d0","ngay_nk_icu_n","ngay_vap_n","ngay_socmoi_n","ngay_akimoi_n","tg_nv","tg_icu","tv28","tv90","parsprob_d0","parsprob_d3","parsprob_d7","parsclass_d0","parsclass_d3","parsclass_d7"].concat(["pf","dp","crs","mv","sofa_tim","vis","nora","adre","dobu","vasop","milri"].reduce(function(a,b){return a.concat(DER_TP.map(function(t){return b+"_"+t;}));},[]));
 /* CCI (Phụ lục 2): điểm tuổi + bệnh; cặp cùng nhóm lấy mục nặng hơn */
 function calcCCI(){var e=$("cci");if(!e)return;var a=_num("tuoi");if(!(a>0)){e.value="";return;}
  var t=a>=80?4:a>=70?3:a>=60?2:a>=50?1:0;function y(k){var x=$(k);return x&&String(x.value)==="1";}
@@ -739,6 +739,7 @@ function _phenoFrom(id,p){var e=$(id);if(!e)return;var v=parseFloat(String(p==nu
  var pe=$(id.replace(/^aiclass_/,"aiprob_"));if(/^aiclass_/.test(id)&&pe){var bad=!isNaN(v)&&(v<0||v>100||(v>0&&v<1));pe.classList.toggle("warnv",bad);
   pe.title=bad?"⚠ Xác suất nhập theo % (0–100). Ví dụ AIClarity cho 0,73 thì nhập 73.":pe.getAttribute("data-t0")||pe.title;if(!pe.getAttribute("data-t0")&&!bad)pe.setAttribute("data-t0",pe.title);
   if(bad&&(v<0||v>100))v=NaN;}
+ if(isNaN(v)&&/^parsclass_/.test(id)){e.value="";markField(e);return;} /* mô hình rút gọn: chỉ theo xác suất, không nhập tay */
  if(isNaN(v)){e.classList.remove("ro");e.tabIndex=0;markField(e);return;}
  e.value=(v>=50)?"1":"0";e.classList.add("ro");e.tabIndex=-1;markField(e);}
 var DER_SRC=new Set(["cannang","aop","peep_high","vte_high","peep_low","vte_hl","ppla_low","ngayvaovien","ngayxuatvien","ngayvaokhoa","ngayraicu","ketcuc","rutnkq","datlainkq","nk_icu","vap","socmoi","akimoi","ngaytuvong","ngay_nk_icu","ngay_vap","ngay_socmoi","ngay_akimoi","ngay_d0","ngayvaokhoa","ngayrutnkq","ngaydatlainkq","ngaytuvong","ngaytheodoicuoi","nuoctieu_d0","nuoctieu_d3","nuoctieu_d7"].concat(["spo2","fio2","pao2","ppla","peep","vt","rr","aiprob","hatb","vaso","sofa_tim","nora_ml","adre_ml","dobu_ml","vasop_ml","milri_ml"].reduce(function(a,b){return a.concat(DER_TP.map(function(t){return b+"_"+t;}));},[]).concat(["il8","proteinc","hco3"].reduce(function(a,b){return a.concat(["d0","d3","d7"].map(function(t){return b+"_"+t;}));},[]))));
