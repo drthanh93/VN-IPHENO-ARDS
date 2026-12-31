@@ -537,7 +537,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2026-12-31.2";
+var APP_VER="2026-12-31.3";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -568,8 +568,13 @@ function _tickSub(par,row,ids){var pe=$(par);if(pe&&pe.value===""&&ids.some(func
 function applyTuvong(){_tickSub("ketcuc","kctv",["ngaytuvong"]);_tickSub("rutnkq","kcrut",["ngayrutnkq","vfd28"]);_tickSub("datlainkq","kcdl",["ngaydatlainkq"]);["nk_icu","vap","socmoi","akimoi"].forEach(function(k){_tickSub(k,"bcd_"+k,["ngay_"+k]);});}
 /* Điều trị theo thời điểm: thời điểm đã có số liệu thì ô không tick = 0 */
 var TX_CB=["vaso","gianco","namsap","peepcao","corti","ivig","lochapphu","thayhuyettuong","ecmo"];
-function txFillZero(){DER_TP.forEach(function(t){var re=new RegExp("_"+t+"$"),has=ORDER.some(function(c){if(!re.test(c)||TX_CB.indexOf(c.slice(0,c.length-t.length-1))>=0)return false;var e=$(c);return e&&!e.readOnly&&!e.classList.contains("ro")&&!e.disabled&&String(e.value).trim()!=="";});
- if(!has)return;TX_CB.forEach(function(k){var e=$(k+"_"+t);if(e&&!e.disabled&&e.value===""){e.value="0";markField(e);}});});
+/* Thời điểm đã có số liệu thật chưa: không tính số phần mềm tự điền (điểm SOFA/APACHE II, liều 0, ô điều trị = 0) và hàng cân bằng dịch theo ngày */
+function tpHas(t){return ORDER.some(function(c){var k=c.slice(0,c.length-t.length-1);if(c!==k+"_"+t||/^(sofa|apacheii|nuoctieu|bilandich)$/.test(k))return false;var e=$(c);if(!e||e.readOnly||e.classList.contains("ro"))return false;var v=String(e.value).trim();
+ if(TX_CB.indexOf(k)>=0)return v==="1";if(/_ml$/.test(k))return Number(v)>0;return v!=="";});}
+/* Thời điểm chưa có số liệu thì gỡ các số tự điền còn sót */
+function tpClean(t){var rk=editIdx!==null&&records[editIdx]?pKey(records[editIdx])+"|"+t.toUpperCase()+"|":""; /* điểm chọn tay ở tab 3 thì giữ */
+ ["sofa","apacheii"].concat(TX_CB,VASO_DR.map(function(f){return f+"_ml";})).forEach(function(k){var e=$(k+"_"+t);if(e&&e.value!==""&&!(rk&&OVR[rk+(k==="sofa"?"sofa":k==="apacheii"?"apache":"")])){e.value="";delete curSrc[k+"_"+t];markField(e);}});}
+function txFillZero(){DER_TP.forEach(function(t){if(!tpHas(t)&&!(t==="d0"&&String(_v("gcs")).trim()!=="")){tpClean(t);return;}TX_CB.forEach(function(k){var e=$(k+"_"+t);if(e&&!e.disabled&&e.value===""){e.value="0";markField(e);}});});
  DER_TP.forEach(function(t){if(_v("vaso_"+t)!=="1")return;var anyDose=VASO_DR.some(function(f){return String(_v(f+"_ml_"+t)).trim()!=="";});if(!anyDose)return;VASO_DR.forEach(function(f){if($(f+"_"+t).hasAttribute("data-old"))return;var e=$(f+"_ml_"+t);if(e&&!e.disabled&&String(e.value).trim()===""){e.value="0";markField(e);}});});
  try{applyResp();}catch(e){}}
 var BC_CB=["nk_icu","vap","socmoi","akimoi"];
@@ -706,9 +711,9 @@ var SC_AP_IN=["nhietdo","hatb","mach","rr","pao2","fio2","ph","na","k","cre","hc
 var SC_SRC=new Set(["gcs","tuoi","stt","hoten"].concat(SC_SOFA_IN.concat(SC_AP_IN).reduce(function(a,b){return a.concat(DER_TP.map(function(t){return b+"_"+t;}));},[])));
 function calcScoresForm(){if(typeof sofaModel!=="function"||typeof apacheModel!=="function")return;var r={};ORDER.forEach(function(c){var e=$(c);r[c]=e?e.value:"";});var keep=scoreTP;
  try{DER_TP.forEach(function(t){function has(list){return list.some(function(b){return String(r[b+"_"+t]==null?"":r[b+"_"+t]).trim()!=="";})||(t==="d0"&&String(r.gcs||"").trim()!=="");}
-  scoreTP=t.toUpperCase();
-  if(has(SC_SOFA_IN)){var e=$("sofa_"+t);if(e){var v=String(sofaModel(r).total);if(e.value!==v){e.value=v;delete curSrc["sofa_"+t];markField(e);}}}
-  if(has(SC_AP_IN)){var e2=$("apacheii_"+t);if(e2){var v2=String(apacheModel(r).total);if(e2.value!==v2){e2.value=v2;delete curSrc["apacheii_"+t];markField(e2);}}}});}
+  scoreTP=t.toUpperCase();var tpOk=tpHas(t)||(t==="d0"&&String(r.gcs||"").trim()!=="");if(!tpOk)tpClean(t);
+  if(tpOk&&has(SC_SOFA_IN)){var e=$("sofa_"+t);if(e){var v=String(sofaModel(r).total);if(e.value!==v){e.value=v;delete curSrc["sofa_"+t];markField(e);}}}
+  if(tpOk&&has(SC_AP_IN)){var e2=$("apacheii_"+t);if(e2){var v2=String(apacheModel(r).total);if(e2.value!==v2){e2.value=v2;delete curSrc["apacheii_"+t];markField(e2);}}}});}
  finally{scoreTP=keep;}}
 ["input","change"].forEach(function(ev){document.addEventListener(ev,function(e){var id=e.target&&e.target.id;if(id&&(SC_SRC.has(id)||DER_SRC.has(id)))setTimeout(calcScoresForm,0);});});
 ["input","change"].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target&&DER_SRC.has(e.target.id)){calcDerived();if(ev==="change"&&/^aiprob_/.test(e.target.id)&&e.target.classList.contains("warnv"))toast("⚠ Xác suất AI nhập theo % (0–100): AIClarity cho 0,73 thì nhập 73");}});});
