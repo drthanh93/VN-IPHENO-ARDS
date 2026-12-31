@@ -353,7 +353,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
    </section></div></div>
   </div>
   <div id="tab2" class="pane active"><div class="row"><aside class="side"><h3>Danh sách bệnh nhân (<span id="cnt">0</span>)</h3><div id="lmbox" class="lmbox" style="display:none"></div><ul class="plist" id="plist"></ul></aside><div class="col1"><div class="srcleg"><span><i style="background:#fdecec;border-color:#e74c3c"></i>Chưa nhập</span><span><i style="background:#e2f4e8;border-color:#2e8b57"></i>Lấy từ file (📎)</span><span><i style="background:#fdebd3;border-color:#e67e22"></i>Nhập / sửa tay</span><span><i style="background:#eef1f4;border-color:#cfd8e3"></i>Tự tính / không nhập được</span></div><section><h2 style="border-left:6px solid #1F4E79"><span style="color:#1F4E79">HÀNH CHÍNH &amp; BỆNH LÝ NỀN</span></h2>
-<div class="hcbar"><button class="upbtn" title="Thêm file hành chính (PDF: Tóm tắt khám bệnh, Giấy ra viện…): tự đọc và điền mục Hành chính &amp; Bệnh lý nền, đồng thời lưu file gốc lên máy chủ. File tự đổi tên thành Money1, Money2…" onclick="pickTP('hc')">📎 File</button><div class="tpfiles hcfiles" id="tpf_hc"></div></div>
+<div class="hcbar"><button class="upbtn" title="Thêm file hành chính (PDF: Tóm tắt khám bệnh, Giấy ra viện…): tự đọc và điền mục Hành chính &amp; Bệnh lý nền, đồng thời lưu file gốc lên máy chủ. File tự đổi tên thành D0_money, D3_money, D7_money" onclick="pickTP('hc')">📎 File</button><div class="tpfiles hcfiles" id="tpf_hc"></div></div>
 <div class="grid hcgrid">
 <div class="fld" style="--sp:2"><label for="ngaynhap" title="Ngày nhập bệnh nhân vào phần mềm (tự điền ngày hôm nay khi thêm mới); dùng để sắp xếp STT khi nhập Excel">Ngày nhập</label><input id="ngaynhap" type="date" title="Ngày nhập bệnh nhân vào phần mềm (tự điền khi thêm mới)"></div>
 <div class="fld" style="--sp:2"><label for="stt" title="Số thứ tự bệnh nhân trong nghiên cứu">STT</label><input id="stt" type="number" step="any" title="Số thứ tự bệnh nhân trong nghiên cứu"></div>
@@ -546,7 +546,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2026-12-31.17";
+var APP_VER="2026-12-31.18";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -1185,8 +1185,8 @@ var FNAME={ri:"RI",aop:"AOP",vte_high:"VTe_high",vte_hl:"VTe_high-low",ppla_low:
 ["d0","d3","d7"].forEach(function(t){var D=t.toUpperCase();ATT[t+"_il8"]="IL-8 "+D;FNAME[t+"_il8"]=D+"_IL8";SECT[t+"_proteinc"]="Protein C "+D;FNAME[t+"_proteinc"]=D+"_ProteinC";});
 function slotLb(t){return ATT[t]||SECT[t]||t.toUpperCase();}
 function slotName(t,f){var m=nfc(f.name).match(/\.[a-z0-9]{1,5}$/i);return FNAME[t]+(m?m[0].toLowerCase():({"image/jpeg":".jpg","image/png":".png","application/pdf":".pdf"}[f.type]||""));}
-/* File hành chính: Money1, Money2… số tiếp theo chưa dùng của bệnh nhân */
-function moneyName(n,have){var k=1,u={};have.forEach(function(x){var m=nfc(x).match(/^money(\d+)(?:\.|$)/i);if(m)u[+m[1]]=1;});while(u[k])k++;var e=nfc(n).match(/\.[a-z0-9]{1,5}$/i);return "Money"+k+(e?e[0].toLowerCase():"");}
+/* File hành chính: lần lượt D0_money, D3_money, D7_money (tên đầu tiên chưa dùng của bệnh nhân); đủ 3 thì D7_money (2), (3)… */
+function moneyName(n,have){var u={},q=["D0_money","D3_money","D7_money"],k=0;have.forEach(function(x){u[nfc(x).replace(/\.[a-z0-9]{1,5}$/i,"").toLowerCase()]=1;});while(u[(q[k]||"D7_money ("+(k-1)+")").toLowerCase()])k++;var e=nfc(n).match(/\.[a-z0-9]{1,5}$/i);return (q[k]||"D7_money ("+(k-1)+")")+(e?e[0].toLowerCase():"");}
 function slotOf(n){var b=nfc(n).replace(/\.[a-z0-9]{1,5}$/i,"").replace(/ \(\d+\)$/,"").toLowerCase();return Object.keys(FNAME).find(function(k){return FNAME[k].toLowerCase()===b;})||null;}
 /* File cũ (trước 31/12/2026) mang tiền tố RI_, AOP_… */
 function attOf(n){var m=nfc(n).match(/^(RI|AOP|VTE_HIGH|VTE_HL|PPLA_LOW)_/i);return slotOf(n)||(m?m[1].toLowerCase():null);}
@@ -1236,7 +1236,7 @@ function showImport(){var R=_imp,h='<div class="impcard"><h3>📎 '+(R.tp==="hc"
    h+='<tr class="'+(cur!==""&&!same?"impconf":"")+'"><td><input type="checkbox" data-id="'+id+'"'+chk+dis+'></td><td>'+eh(_lbl(id))+'</td><td><b>'+eh(_shown(id,c.best.v))+'</b></td><td>'+eh(c.best.kind+": "+c.best.src)+(c.alt.length?('<br><span class="impraw">cũng có: '+c.alt.map(function(a){return eh(a.kind+": "+a.src);}).join("; ")+'</span>'):'')+'</td><td>'+(cur===""?"—":(same?"giống":('<b class="impold">'+eh(_shown(id,cur))+'</b> (bỏ ✔ để giữ)')))+'</td></tr>';});
   h+='</table>';}
  else h+='<p>Không có chỉ số nào để điền tự động.</p>';
- h+='<p class="impnote">'+((typeof cloudFilesOn==="function"&&cloudFilesOn())?'File PDF gốc được lưu online cùng bệnh nhân (mở lại được ở mọi máy).':dirHandle?(R.tp==="hc"?'File sẽ được lưu vào folder của bệnh nhân.':('File sẽ được lưu vào folder của bệnh nhân với tiền tố <b>'+R.tp.toUpperCase()+'_</b>.')):'Phần mềm chỉ đọc số liệu, không lưu file PDF gốc.')+(R.tp==="hc"&&!R.slot?' File tự đổi tên thành <b>Money1, Money2…</b>':'')+(R.slot?' File tự đổi tên thành <b>'+eh(FNAME[R.slot])+'</b>.':'')+' Sau khi điền, bệnh nhân được lưu tự động.</p>';
+ h+='<p class="impnote">'+((typeof cloudFilesOn==="function"&&cloudFilesOn())?'File PDF gốc được lưu online cùng bệnh nhân (mở lại được ở mọi máy).':dirHandle?(R.tp==="hc"?'File sẽ được lưu vào folder của bệnh nhân.':('File sẽ được lưu vào folder của bệnh nhân với tiền tố <b>'+R.tp.toUpperCase()+'_</b>.')):'Phần mềm chỉ đọc số liệu, không lưu file PDF gốc.')+(R.tp==="hc"&&!R.slot?' File tự đổi tên thành <b>D0_money, D3_money, D7_money</b>':'')+(R.slot?' File tự đổi tên thành <b>'+eh(FNAME[R.slot])+'</b>.':'')+' Sau khi điền, bệnh nhân được lưu tự động.</p>';
  h+='<div class="impbtns">'+(ids.length?'<button class="alt" onclick="impCheckAll()">☑ Chọn tất cả ô trống</button>':'')+'<button class="ok" onclick="applyImport(true)">✔ Điền vào phần mềm</button><button class="warn" onclick="closeImport()">Huỷ</button></div></div>';
  var b=$("impbox");b.innerHTML=h;b.style.display="flex";}
 function impCheckAll(){$("impbox").querySelectorAll('input[type=checkbox][data-id]').forEach(function(cb){if(cb.disabled)return;var id=cb.getAttribute('data-id'),cur=String(_v(id)).trim();if(_imp&&_imp.tp!=='hc'&&_imp.cand[id].best.opt)return;if(cur===''||(_imp&&_autoZero(id,cur,_imp.cand[id].best.v)))cb.checked=true;});}
@@ -1268,7 +1268,7 @@ async function saveTPFiles(R){if(R.slot)R=Object.assign({},R,{tp:R.slot});var P=
  }catch(e){return out("lỗi lưu file: "+e.message);}}
 /* ---------- Danh sách file theo thời điểm (dưới nút 📎) ---------- */
 var TPS=["d0","d3","d7","d14","d21","d28"],_tpTok=0;
-function tpOfName(n){var m=nfc(n).match(/^[DT](\d{1,2})\s*[_\- ]/i);if(!m)return null;var t="d"+parseInt(m[1],10);return TPS.indexOf(t)>=0?t:null;}
+function tpOfName(n){if(/^D\d+_money\b/i.test(nfc(n)))return null;var m=nfc(n).match(/^[DT](\d{1,2})\s*[_\- ]/i);if(!m)return null;var t="d"+parseInt(m[1],10);return TPS.indexOf(t)>=0?t:null;}
 async function ptDirHandle(ask){if(!dirHandle||editIdx===null||!records[editIdx])return null;if(!(await dirReady(ask)))return null;var r=records[editIdx];if(!sttKey(r))return null;return await findPtDir(sttKey(r),folderName(r));}
 async function renderTPFiles(){var tok=++_tpTok,L={hc:{}},hasDir=false,ALL=["hc"].concat(Object.keys(FNAME),TPS),byN={};ALL.forEach(function(t){L[t]={};});if(cloudFilesOn()&&editIdx!==null&&records[editIdx])cloudList(records[editIdx]).forEach(function(m){byN[m.name]=m.tp;});
  if(editIdx!==null&&records[editIdx]){
