@@ -537,7 +537,7 @@ td.singlecell{text-align:left}td.ucell input::-webkit-inner-spin-button,td.ucell
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2026-12-30.5";
+var APP_VER="2026-12-31.1";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -1742,9 +1742,17 @@ async function cloudSaveFiles(R,names){var rec=records[editIdx];if(!rec)return "
       FB.inflight++;fbBadge();Promise.all(ps).catch(function(e){FB.ferr="Lỗi lưu file: "+((e&&e.code)||"");}).finally(function(){FB.inflight--;fbBadge();});saved++;}
     catch(e){err=" · lỗi: "+e.message;}}
   return (saved?("đã lưu "+saved+" file lên máy chủ"+(bOut<bIn?" (nén "+fmtKB(bIn)+" → "+fmtKB(bOut)+")":"")):"không có file mới")+(skip?(" ("+skip+" file đã có, bỏ qua)"):"")+(big?(" · "+big+" file > 20 MB không lưu"):"")+(navigator.onLine?"":" · đang mất mạng, file sẽ gửi khi có mạng")+err;}
+/* Lấy đủ các mảnh của file: có sẵn trong máy thì dùng luôn, thiếu thì lấy từ máy chủ, thử lại khi mạng chập chờn.
+   Không dùng get() mặc định: lúc chưa nối lại được máy chủ nó trả về bộ nhớ tạm rỗng, file bị báo nhầm là chưa tải lên xong */
+var FGET_WAIT=[0,1000,2000,3000];
+async function cloudParts(m){var c=FB.db.collection(FB_FCOL).doc(m.id).collection("c"),got=0,net=false;
+  function P(qs){return qs.docs.slice().sort(function(a,b){return a.id<b.id?-1:1;}).map(function(d){return d.data().b.toUint8Array();});}
+  try{var a=P(await c.get({source:"cache"}));if(a.length>=m.n)return a;}catch(e){}
+  for(var i=0;i<FGET_WAIT.length;i++){if(i){toast("Mạng chậm, đang thử tải lại lần "+i+"…");await new Promise(function(r){setTimeout(r,FGET_WAIT[i]);});}
+    try{var b=P(await c.get({source:"server"}));if(b.length>=m.n)return b;got=b.length;net=true;}catch(e){net=false;if(e&&e.code&&e.code!=="unavailable"&&e.code!=="deadline-exceeded")throw e;}}
+  throw new Error(net?"file chưa tải lên xong ("+got+"/"+m.n+" phần)":"không nối được máy chủ, kiểm tra mạng rồi bấm lại");}
 async function cloudOpen(n){var m=cloudList(records[editIdx]).find(function(x){return x.name===n;});if(!m){toast("Không thấy file "+n+" trên máy chủ");return;}
-  var w=window.open("","_blank");try{toast("Đang tải "+n+"…");var qs=await FB.db.collection(FB_FCOL).doc(m.id).collection("c").get();var parts=qs.docs.slice().sort(function(a,b){return a.id<b.id?-1:1;}).map(function(d){return d.data().b.toUint8Array();});
-    if(parts.length<m.n){if(w)w.close();toast("File chưa tải lên xong ("+parts.length+"/"+m.n+" phần) — thử lại sau");return;}
+  var w=window.open("","_blank");try{toast("Đang tải "+n+"…");try{w.document.title="Đang tải…";w.document.body.textContent="Đang tải "+n+"…";}catch(e){}var parts=await cloudParts(m);
     var u=URL.createObjectURL(await unpackBlob(new Blob(parts,{type:m.mime||"application/pdf"}),m));if(w)w.location.href=u;else window.open(u,"_blank");setTimeout(function(){URL.revokeObjectURL(u);},120000);}
   catch(e){if(w)w.close();toast("Không mở được "+n+": "+((e&&e.code)||e.message));}}
 async function cloudDel(n){var m=cloudList(records[editIdx]).find(function(x){return x.name===n;});if(!m)return "";try{var ref=FB.db.collection(FB_FCOL).doc(m.id);ref.set({del:true,mt:Date.now(),by:FB.user.email||""},{merge:true});FILES[m.id].del=true;
