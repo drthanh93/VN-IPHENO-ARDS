@@ -176,6 +176,7 @@ table.merged tr.grp td.gfc{background:#f6f8fa;vertical-align:top;padding:4px}td.
 .upbtn{display:block;margin:4px auto 0;padding:2px 7px;font-size:11px;font-weight:600;background:#fff;color:#548235;border:1px solid #a9d08e;border-radius:5px}
 input.warnv,table.long td input.warnv{outline:2px solid #e67e22;outline-offset:-2px}
 input.src-f,select.src-f,table.long td input.src-f,table.long td select.src-f{background:#e2f4e8;border-color:#2e8b57}
+input.opt,table.long td input.opt{background:#e3f1fd;border-color:#8cbfe8}
 input.src-m,select.src-m,table.long td input.src-m,table.long td select.src-m{background:#fdebd3;border-color:#e67e22}
 .srcleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#444;margin:0 0 10px}.srcleg i{display:inline-block;width:14px;height:12px;border:1px solid;border-radius:3px;vertical-align:-2px;margin-right:4px}
 .aicbtn{width:100%;font-size:11px;padding:3px 4px;border:1px solid #5B2C6F;background:#f3eaf8;color:#5B2C6F;border-radius:5px;cursor:pointer;font-weight:600}.aicbtn:hover{background:#5B2C6F;color:#fff}
@@ -425,7 +426,7 @@ details.note{padding:0 14px 18px}details.note summary{cursor:pointer;font-weight
    <p class="note" style="padding:10px 0 0">Ca ĐỦ tiêu chuẩn được đếm và chuyển sang tab Nhập mẫu để nhập dữ liệu. Ca KHÔNG đủ chỉ đếm vào Thống kê. Phần sàng lọc này <b>không lưu vào file Excel</b>.</p>
    </section></div></div>
   </div>
-  <div id="tab2" class="pane active"><div class="row"><aside class="side"><h3>Danh sách bệnh nhân (<span id="cnt">0</span>)</h3><div id="lmbox" class="lmbox" style="display:none"></div><ul class="plist" id="plist"></ul></aside><div class="col1"><div class="srcleg"><span><i style="background:#fdecec;border-color:#e74c3c"></i>Chưa nhập</span><span><i style="background:#e2f4e8;border-color:#2e8b57"></i>Lấy từ file (📎)</span><span><i style="background:#fdebd3;border-color:#e67e22"></i>Nhập / sửa tay</span><span><i style="background:#eef1f4;border-color:#cfd8e3"></i>Tự tính / không nhập được</span></div><section><h2 style="border-left:6px solid #1F4E79"><span style="color:#1F4E79">HÀNH CHÍNH &amp; BỆNH LÝ NỀN</span></h2>
+  <div id="tab2" class="pane active"><div class="row"><aside class="side"><h3>Danh sách bệnh nhân (<span id="cnt">0</span>)</h3><div id="lmbox" class="lmbox" style="display:none"></div><ul class="plist" id="plist"></ul></aside><div class="col1"><div class="srcleg"><span><i style="background:#fdecec;border-color:#e74c3c"></i>Chưa nhập</span><span><i style="background:#e3f1fd;border-color:#8cbfe8"></i>Không bắt buộc</span><span><i style="background:#e2f4e8;border-color:#2e8b57"></i>Lấy từ file (📎)</span><span><i style="background:#fdebd3;border-color:#e67e22"></i>Nhập / sửa tay</span><span><i style="background:#eef1f4;border-color:#cfd8e3"></i>Tự tính / không nhập được</span></div><section><h2 style="border-left:6px solid #1F4E79"><span style="color:#1F4E79">HÀNH CHÍNH &amp; BỆNH LÝ NỀN</span></h2>
 <div class="hcbar"><button class="upbtn" title="Thêm file hành chính (PDF: Tóm tắt khám bệnh, Giấy ra viện…): tự đọc và điền mục Hành chính &amp; Bệnh lý nền, đồng thời lưu file gốc lên máy chủ. File tự đổi tên thành D0_money, D3_money, D7_money" onclick="pickTP('hc')">📎 File</button><div class="tpfiles hcfiles" id="tpf_hc"></div></div>
 <div class="grid hcgrid">
 <div class="fld" style="--sp:3"><label for="ngaynhap" title="Ngày nhập bệnh nhân vào phần mềm (tự điền ngày hôm nay khi thêm mới); dùng để sắp xếp STT khi nhập Excel">Ngày nhập</label><input id="ngaynhap" type="date" title="Ngày nhập bệnh nhân vào phần mềm (tự điền khi thêm mới)"></div>
@@ -614,7 +615,7 @@ details.note{padding:0 14px 18px}details.note summary{cursor:pointer;font-weight
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2027-01-01.5";
+var APP_VER="2027-01-01.6";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -638,13 +639,13 @@ function toHM(v){function p(x){return String(x).padStart(2,"0");}if(v==null||v==
 const DATEF=new Set(["ngaynhap", "ngay_vap", "ngay_dkh", "ngayvaovien", "ngayvaokhoa", "ngay_d0", "ngayrutnkq", "ngaydatlainkq", "ngaytuvong", "ngaytheodoicuoi", "ngayxuatvien", "ngayraicu"]);
 function toISO(v){if(v==null||v==="")return"";if(v instanceof Date)return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0")+"-"+String(v.getDate()).padStart(2,"0");if(typeof v==="number"){var _d=new Date(Math.round((Math.floor(v+1e-6)-25569)*86400000));return _d.getUTCFullYear()+"-"+String(_d.getUTCMonth()+1).padStart(2,"0")+"-"+String(_d.getUTCDate()).padStart(2,"0");}var s=String(v).trim();var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");return s;}
 var curSrc={};
-/* Ppla, Ppeak: bắt buộc ở D0; các ngày khác, hoặc khi mode tự thở (PSV), thì để trống cũng không báo đỏ */
-function optBlank(id){var m=/^(ppla|ppeak)_(d\d+)$/.exec(id||"");return !!m&&(m[2]!=="d0"||_v("mode_"+m[2])==="3");}
+/* Ô không bắt buộc: trống thì màu xanh dương nhạt (class opt), không đếm là chưa nhập. CRP: mọi thời điểm. Ppla, Ppeak: bắt buộc ở D0; các ngày khác, hoặc khi mode tự thở (PSV), thì để trống cũng không báo đỏ */
+function optBlank(id){if(/^crp_d\d+$/.test(id||""))return true;var m=/^(ppla|ppeak)_(d\d+)$/.exec(id||"");return !!m&&(m[2]!=="d0"||_v("mode_"+m[2])==="3");}
 /* Ppla hoặc Ppeak = 0 nghĩa là tự thở: không tính DP, Crs */
 function spont(t){return _num("ppla_"+t)===0||_num("ppeak_"+t)===0;}
 function d0Missing(){return _v("hotro_d0")==="1"&&_v("mode_d0")!=="3"?[["ppla_d0","Ppla"],["ppeak_d0","Ppeak"]].filter(function(a){return String(_v(a[0])).trim()==="";}).map(function(a){return a[1];}):[];}
-function markField(e){if(!e)return;e.classList.remove("empty","src-f","src-m");if(e.readOnly||e.classList.contains("ro")||e.classList.contains("locked")||e.classList.contains("rlock")){_ytSync(e);return;}
- if(String(e.value||"").trim()===""){if(!optBlank(e.id))e.classList.add("empty");_ytSync(e);return;}e.classList.add(curSrc[e.id]?"src-f":"src-m");_ytSync(e);}
+function markField(e){if(!e)return;e.classList.remove("empty","opt","src-f","src-m");if(e.readOnly||e.classList.contains("ro")||e.classList.contains("locked")||e.classList.contains("rlock")){_ytSync(e);return;}
+ if(String(e.value||"").trim()===""){e.classList.add(optBlank(e.id)?"opt":"empty");_ytSync(e);return;}e.classList.add(curSrc[e.id]?"src-f":"src-m");_ytSync(e);}
 function _ytSync(e){if(!e||e.tagName!=="SELECT")return;var cb=document.querySelector('input[data-yt="'+e.id+'"]');if(!cb)return;cb.checked=String(e.value)==="1";cb.disabled=!!e.disabled||e.classList.contains("ro");cb.parentNode.classList.toggle("on",cb.checked);cb.parentNode.classList.toggle("cbempty",String(e.value)===""&&!e.disabled&&!e.classList.contains("locked")&&!e.classList.contains("ro"));}
 function _tickSub(par,row,ids){var pe=$(par);if(pe&&pe.value===""&&ids.some(function(id){return _v(id)!=="";})){pe.value="1";markField(pe);}var on=_v(par)==="1";document.querySelectorAll("."+row).forEach(function(r){r.style.display=on?"flex":"none";});if(!on&&form2Editable&&_v(par)!=="")ids.forEach(function(id){var d=$(id);if(d&&d.value!==""){d.value="";markField(d);}});}
 /* riARDS: tick thì hiện tiêu chuẩn (ô không tick = 0), bỏ tick thì để trống tiêu chuẩn */
