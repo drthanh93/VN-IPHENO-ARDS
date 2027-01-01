@@ -613,7 +613,7 @@ details.note{padding:0 14px 18px}details.note summary{cursor:pointer;font-weight
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2027-01-01.3";
+var APP_VER="2027-01-01.4";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -1631,7 +1631,7 @@ var CHP=[["Không",0],["Có — mổ chương trình",2],["Có — không mổ /
 /* ---- SOFA model & builder ---- */
 function sofaEff(r,k,di){var o=ovrGet(r,'sofa',k);if(o!==undefined)return{idx:o,auto:false,manual:true};if(di>=0)return{idx:di,auto:false,manual:false};return{idx:0,auto:true,manual:false};}
 function sofaModel(r){
- var resp=sofaEff(r,'resp',Math.min(iPF(scGet(r,'pf')),scGet(r,'hotro')===4?2:4)); /* 3–4 điểm chỉ khi có hỗ trợ hô hấp (Phụ lục 2); thở cannula thì tối đa 2 */
+ var resp=sofaEff(r,'resp',iPF(scGet(r,'pf')));
  var coag=sofaEff(r,'coag',iPLT(scGet(r,'plt')));
  var liver=sofaEff(r,'liver',iBIL(scGet(r,'biltp')));
  var cardio=sofaEff(r,'cardio',sofaCVget(function(b){return scGet(r,b);},r?r['vaso_'+scoreTP.toLowerCase()]:"").v);
