@@ -613,7 +613,7 @@ details.note{padding:0 14px 18px}details.note summary{cursor:pointer;font-weight
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2027-01-01.1";
+var APP_VER="2027-01-01.2";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
@@ -637,8 +637,11 @@ function toHM(v){function p(x){return String(x).padStart(2,"0");}if(v==null||v==
 const DATEF=new Set(["ngaynhap", "ngay_vap", "ngay_dkh", "ngayvaovien", "ngayvaokhoa", "ngay_d0", "ngayrutnkq", "ngaydatlainkq", "ngaytuvong", "ngaytheodoicuoi", "ngayxuatvien", "ngayraicu"]);
 function toISO(v){if(v==null||v==="")return"";if(v instanceof Date)return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0")+"-"+String(v.getDate()).padStart(2,"0");if(typeof v==="number"){var _d=new Date(Math.round((Math.floor(v+1e-6)-25569)*86400000));return _d.getUTCFullYear()+"-"+String(_d.getUTCMonth()+1).padStart(2,"0")+"-"+String(_d.getUTCDate()).padStart(2,"0");}var s=String(v).trim();var m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");return s;}
 var curSrc={};
+/* Ppla, Ppeak: bắt buộc ở D0; các ngày khác, hoặc khi mode tự thở (PSV), thì để trống cũng không báo đỏ */
+function optBlank(id){var m=/^(ppla|ppeak)_(d\d+)$/.exec(id||"");return !!m&&(m[2]!=="d0"||_v("mode_"+m[2])==="3");}
+function d0Missing(){return _v("hotro_d0")==="1"&&_v("mode_d0")!=="3"?[["ppla_d0","Ppla"],["ppeak_d0","Ppeak"]].filter(function(a){return String(_v(a[0])).trim()==="";}).map(function(a){return a[1];}):[];}
 function markField(e){if(!e)return;e.classList.remove("empty","src-f","src-m");if(e.readOnly||e.classList.contains("ro")||e.classList.contains("locked")||e.classList.contains("rlock")){_ytSync(e);return;}
- if(String(e.value||"").trim()===""){e.classList.add("empty");_ytSync(e);return;}e.classList.add(curSrc[e.id]?"src-f":"src-m");_ytSync(e);}
+ if(String(e.value||"").trim()===""){if(!optBlank(e.id))e.classList.add("empty");_ytSync(e);return;}e.classList.add(curSrc[e.id]?"src-f":"src-m");_ytSync(e);}
 function _ytSync(e){if(!e||e.tagName!=="SELECT")return;var cb=document.querySelector('input[data-yt="'+e.id+'"]');if(!cb)return;cb.checked=String(e.value)==="1";cb.disabled=!!e.disabled||e.classList.contains("ro");cb.parentNode.classList.toggle("on",cb.checked);cb.parentNode.classList.toggle("cbempty",String(e.value)===""&&!e.disabled&&!e.classList.contains("locked")&&!e.classList.contains("ro"));}
 function _tickSub(par,row,ids){var pe=$(par);if(pe&&pe.value===""&&ids.some(function(id){return _v(id)!=="";})){pe.value="1";markField(pe);}var on=_v(par)==="1";document.querySelectorAll("."+row).forEach(function(r){r.style.display=on?"flex":"none";});if(!on&&form2Editable&&_v(par)!=="")ids.forEach(function(id){var d=$(id);if(d&&d.value!==""){d.value="";markField(d);}});}
 /* riARDS: tick thì hiện tiêu chuẩn (ô không tick = 0), bỏ tick thì để trống tiêu chuẩn */
@@ -748,7 +751,7 @@ function _applySub(par,sub,rowId){var any=false;DER_TP.forEach(function(t){var h
 document.addEventListener("change",function(e){if(e.target&&/^(lochapphu|peepcao|corti)_d\d+$/.test(e.target.id))applyMangloc();});
 document.addEventListener("input",e=>{if(e.target&&FIELDSET.has(e.target.id)){delete curSrc[e.target.id];markField(e.target);}});
 document.addEventListener("change",function(e){if(e.target&&/^alb_d\d+$/.test(e.target.id)){var a=albGdl(e.target.value);if(a!==e.target.value){e.target.value=a;toast("Albumin tính bằng g/dL — đã đổi từ g/L sang "+a);}}});
-document.addEventListener("input",calcCCI);document.addEventListener("change",calcCCI);document.addEventListener("change",function(e){if(e.target&&/^(hotro|vaso)_d\d+$/.test(e.target.id))applyResp();});document.addEventListener("input",function(e){var t=e.target;if(t&&t.closest&&t.closest("td.rwarn"))applyResp();});
+document.addEventListener("input",calcCCI);document.addEventListener("change",calcCCI);document.addEventListener("change",function(e){if(e.target&&/^(hotro|mode|vaso)_d\d+$/.test(e.target.id))applyResp();});document.addEventListener("input",function(e){var t=e.target;if(t&&t.closest&&t.closest("td.rwarn"))applyResp();});
 document.addEventListener("change",e=>{if(e.target&&FIELDSET.has(e.target.id)){delete curSrc[e.target.id];markField(e.target);}});
 ["ngayxuatvien","ngayvaovien","ngayvaokhoa","ngay_d0","ngaytuvong","ketcuc"].forEach(function(id){var el=$(id);if(el){var f=function(){setTimeout(applyTLock,0);};el.addEventListener("input",f);el.addEventListener("change",f);}});
 ["scr_tuoi18","scr_ards","scr_pf","scr_kdongy","scr_tho72h","scr_tv24h","scr_dieutri"].forEach(function(id){var el=$(id);if(el){el.addEventListener("input",computeElig);el.addEventListener("change",computeElig);}});
@@ -906,14 +909,14 @@ function renderList(){const ul=$("plist");ul.innerHTML="";$("cnt").textContent=r
     ul.appendChild(li);});}
 function aoa(){const a=[ORDER.slice()];records.forEach(r=>a.push(ORDER.map(c=>{const v=r[c];if(v===undefined||v==="")return"";if(DATEF.has(c)){const m=toISO(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):v;}return NUM.has(c)?Number(v):v;})));return a;}
 
-async function saveRec(){if(!form2Editable){toast("Đang ở chế độ xem — bấm ✏️ Sửa ở danh sách trước khi lưu");return;}if(_v("vap")==="1"&&_v("vap_pnu")===""){toast("Chưa lưu: đã tick VAP thì phải chọn Loại VAP (PNU1, PNU2 hoặc PNU3)");var _pn=$("vap_pnu");_pn.scrollIntoView({block:"center"});_pn.focus();return;}if(editIdx===null){var _se=$("stt");if(_se&&String(_se.value).trim()===""){_se.value=nextStt();}var _nn=$("ngaynhap");if(_nn&&!_nn.value)_nn.value=todayISO();}const o=collect();o._mt=Date.now();var _oldK=(editIdx!==null&&records[editIdx])?sttKey(records[editIdx]):null;const has=ORDER.some(c=>o[c]!=="");if(!has){toast("Chưa có dữ liệu để lưu");return;}
+async function saveRec(){if(!form2Editable){toast("Đang ở chế độ xem — bấm ✏️ Sửa ở danh sách trước khi lưu");return;}if(_v("vap")==="1"&&_v("vap_pnu")===""){toast("Chưa lưu: đã tick VAP thì phải chọn Loại VAP (PNU1, PNU2 hoặc PNU3)");var _pn=$("vap_pnu");_pn.scrollIntoView({block:"center"});_pn.focus();return;}if(editIdx===null){var _se=$("stt");if(_se&&String(_se.value).trim()===""){_se.value=nextStt();}var _nn=$("ngaynhap");if(_nn&&!_nn.value)_nn.value=todayISO();}const o=collect(),_d0m=d0Missing();o._mt=Date.now();var _oldK=(editIdx!==null&&records[editIdx])?sttKey(records[editIdx]):null;const has=ORDER.some(c=>o[c]!=="");if(!has){toast("Chưa có dữ liệu để lưu");return;}
   if(dupStt(o,editIdx))return;var _newK=sttKey(o);if(_oldK&&_newK!==_oldK){TOMB.add(_oldK);saveTomb();}
   if(editIdx!==null){var _pv=records[editIdx];if(_pv&&_pv._scr)o._scr=_pv._scr;if(_pv&&_pv._pid)o._pid=_pv._pid;_lmKeep(o,_pv);records[editIdx]=o;}else{records.push(o);editIdx=records.length-1;}
   persistLocal();$("who").textContent="Đang sửa: "+(label(o,editIdx)||"(trống)");renderList();
   setForm2Editable(false);$("who").textContent="Đã lưu: "+(label(o,editIdx)||"(trống)")+" — bấm ✏️ để sửa";
   const ok=await trySaveFile(false);
   const fm=await folderSync(o,_oldK);
-  xlChanged();toast("Đã lưu bệnh nhân ✔"+fm);}
+  xlChanged();toast("Đã lưu bệnh nhân ✔"+fm+(_d0m.length?" — D0 còn thiếu "+_d0m.join(", ")+" (bắt buộc)":""));}
 function newRec(){editIdx=null;clearAll();setForm2Editable(true);$("who").textContent="Bệnh nhân mới";renderList();window.scrollTo(0,0);}
 
 /* ---------- Đồng bộ data.xlsx qua File System Access API ---------- */
