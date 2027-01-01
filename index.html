@@ -417,7 +417,7 @@ details.note{padding:0 14px 18px}details.note summary{cursor:pointer;font-weight
     <div class="fld"><label>Người bệnh hoặc thân nhân không đồng ý tham gia nghiên cứu</label><select id="scr_kdongy"><option value="1">Có</option><option value="0">Không</option></select></div>
     <div class="fld"><label>Thở máy &gt; 72 giờ trước khi nhập ICU</label><select id="scr_tho72h"><option value="1">Có</option><option value="0">Không</option></select></div>
     <div class="fld"><label>Tiên lượng tử vong trong vòng 24 giờ</label><select id="scr_tv24h"><option value="1">Có</option><option value="0">Không</option></select></div>
-    <div class="fld"><label>Đã dùng corticoid liều cao, thuốc ức chế IL-6, lọc máu hấp phụ trước khi lấy mẫu</label><select id="scr_dieutri"><option value="1">Có</option><option value="0">Không</option></select></div>
+    <div class="fld"><label>Đã dùng corticoid liều cao (&gt; 200 mg/ngày quy đổi hydrocortisone trong 72 giờ trước khi lấy mẫu), thuốc ức chế IL-6, lọc máu hấp phụ trước khi lấy mẫu</label><select id="scr_dieutri"><option value="1">Có</option><option value="0">Không</option></select></div>
    </div>
    <div id="eligBanner" class="elig na">Chưa đánh giá tiêu chuẩn chọn mẫu</div>
    </div>
@@ -615,7 +615,7 @@ details.note{padding:0 14px 18px}details.note summary{cursor:pointer;font-weight
 <div id="toast"></div>
 <script>
 /* Phiên bản app: đổi mỗi lần cập nhật; trang đang mở tự kiểm tra bản mới trên máy chủ */
-var APP_VER="2027-01-01.8";
+var APP_VER="2027-01-01.9";
 (function(){if(!/^https?:/.test(location.protocol))return;var shown=false;
  function chk(){if(shown)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():"";}).then(function(t){var m=t&&t.match(/APP_VER=\x22([^\x22]+)\x22/);if(m&&m[1]!==APP_VER)show(m[1]);}).catch(function(){});}
  function show(v){shown=true;var d=document.createElement("div");d.id="verbar";d.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:10000;background:#b45309;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;cursor:pointer;max-width:94vw;text-align:center";
